@@ -96,57 +96,58 @@ interface DemoTour {
   dates: string[];
 }
 
-// Precios e inclusiones: publicaciones de enero en Instagram @entoursrd. Fechas: EJEMPLO (isDemo).
+// Precios, fechas, paradas, inclusiones y fotos: flyers de enero 2027 en Instagram @entoursrd.
+// Capacidad, tarifas grupales/privadas, depósito, costos y política de cancelación: SUPUESTOS (isDemo) hasta que EntoursRD los confirme.
 const TOURS: DemoTour[] = [
   {
     slug: 'barahona', name: 'Barahona: playas y ríos del sur',
     destination: { slug: 'barahona', name: 'Barahona', province: 'Barahona', region: 'Sur', lat: 18.2085, lng: -71.1008 },
     category: 'BEACH', price: 2500, highlights: ['Mirador Playa San Rafael', 'Los Pocitos', 'Los Patos', 'Balneario San Rafael'],
-    summary: 'Miradores, ríos de agua fría que llegan al mar y el azul intenso del Caribe del sur.', featured: true, dates: ['2027-01-09', '2027-01-23'],
+    summary: 'Miradores, ríos de agua fría que llegan al mar y el azul intenso del Caribe del sur.', image: 'barahona', featured: true, dates: ['2027-01-10', '2027-01-31'],
   },
   {
     slug: 'samana', name: 'Samaná: Rincón y Caño Frío',
     destination: { slug: 'samana', name: 'Samaná', province: 'Samaná', region: 'Nordeste', lat: 19.2056, lng: -69.3369 },
     category: 'BEACH', price: 2500, highlights: ['Casita de Colores', 'Puente de los Cayos', 'Playa Rincón', 'Caño Frío'],
-    summary: 'Una de las playas más bonitas del país y el río Caño Frío desembocando en ella.', image: 'samana-cayo-levantado', featured: true, dates: ['2027-01-10', '2027-01-24'],
+    summary: 'Una de las playas más bonitas del país y el río Caño Frío desembocando en ella.', image: 'samana', featured: true, dates: ['2027-01-10', '2027-01-31'],
   },
   {
     slug: 'punta-cana-macao', name: 'Punta Cana: Macao en buggy',
     destination: { slug: 'punta-cana', name: 'Punta Cana', province: 'La Altagracia', region: 'Este', lat: 18.6807, lng: -68.4111 },
     category: 'ADVENTURE', price: 3600, highlights: ['Playa Macao', 'Recorrido en buggy', 'Casita típica', 'Cueva taína'],
-    summary: 'Adrenalina en buggy por caminos de tierra, cultura taína y cierre en Playa Macao.', image: 'punta-cana-buggies', featured: true, dates: ['2027-01-16', '2027-01-30'],
+    summary: 'Adrenalina en buggy por caminos de tierra, cultura taína y cierre en Playa Macao.', image: 'punta-cana', featured: true, dates: ['2027-01-17'],
   },
   {
     slug: 'constanza', name: 'Constanza y Valle Nuevo',
     destination: { slug: 'constanza', name: 'Constanza', province: 'La Vega', region: 'Cordillera Central', lat: 18.9093, lng: -70.7458 },
-    category: 'MOUNTAIN', price: 3000, highlights: ['Salto de Aguas Blancas', 'Casita abandonada', 'Parque Nacional Valle Nuevo'],
-    summary: 'El frío de la montaña, el salto más alto del Caribe y paisajes de pinos en Valle Nuevo.', dates: ['2027-01-17', '2027-01-31'],
+    category: 'MOUNTAIN', price: 3000, highlights: ['Salto de Aguas Blancas', 'La casita abandonada', 'Valle Nuevo (La Pirámide)'],
+    summary: 'El frío de la montaña, el salto más alto del Caribe y paisajes de pinos en Valle Nuevo.', image: 'constanza', dates: ['2027-01-17'],
   },
   {
     slug: 'punta-rucia-cayo-arena', name: 'Punta Rucia y Cayo Arena',
     destination: { slug: 'punta-rucia', name: 'Punta Rucia', province: 'Puerto Plata', region: 'Norte', lat: 19.8706, lng: -71.2154 },
-    category: 'BEACH', price: 3500, highlights: ['Cayo Arena', 'Piscina natural', 'Paseo por los manglares'],
-    summary: 'Un cayo de arena blanca en medio del mar, snorkel en piscina natural y manglares.', image: 'punta-rucia-cayo-arena', featured: true, dates: ['2027-01-09', '2027-01-23'],
+    category: 'BEACH', price: 3500, highlights: ['Punta Rucia', 'Cayo Arena', 'Piscina natural', 'Manglares'],
+    summary: 'Un cayo de arena blanca en medio del mar, snorkel en piscina natural y manglares.', image: 'punta-rucia', featured: true, dates: ['2027-01-24'],
   },
   {
     slug: 'isla-saona', name: 'Isla Saona en catamarán',
     destination: { slug: 'isla-saona', name: 'Isla Saona', province: 'La Altagracia', region: 'Este', lat: 18.1561, lng: -68.6966 },
-    category: 'BEACH', price: 3500, highlights: ['Catamarán', 'Piscina natural', 'Open bar'], extraIncludes: ['Open bar'],
-    summary: 'Catamarán, música, open bar y la famosa piscina natural de la Saona.', image: 'isla-saona', featured: true, dates: ['2027-01-16', '2027-01-30'],
+    category: 'BEACH', price: 3500, highlights: ['Catamarán', 'Piscina natural', 'Isla Saona'], extraIncludes: ['Open bar'],
+    summary: 'Catamarán, música, open bar y la famosa piscina natural de la Saona.', image: 'isla-saona', featured: true, dates: ['2027-01-24'],
   },
   {
     slug: 'camping-ecoaldea', name: 'Camping Ecoaldea (2 días)',
     destination: { slug: 'jarabacoa', name: 'Jarabacoa', province: 'La Vega', region: 'Cordillera Central', lat: 19.1167, lng: -70.6333 },
     category: 'CAMPING', price: 4900, durationDays: 2, durationLabel: '2 días / 1 noche',
-    highlights: ['Cascada', 'Fogata', 'Dinámicas en grupo', 'Noche de camping'],
-    extraIncludes: ['Tienda de campaña', 'Cena', 'Desayuno ambos días'],
-    summary: 'Dos días de naturaleza: cascada, fogata bajo las estrellas y dinámicas para conectar.', image: 'jarabacoa', dates: ['2027-01-23'],
+    highlights: ['Cascada', 'Ecoaldea', 'Fogata', 'Juegos y dinámicas'],
+    extraIncludes: ['Tienda de acampar', 'Cena la primera noche', 'Desayuno y almuerzo ambos días'],
+    summary: 'Dos días de naturaleza: cascada, fogata bajo las estrellas y dinámicas para conectar.', image: 'ecoaldea', dates: ['2027-01-30'],
   },
   {
     slug: 'playa-ermitano', name: 'Playa Ermitaño',
     destination: { slug: 'samana', name: 'Samaná', province: 'Samaná', region: 'Nordeste', lat: 19.2056, lng: -69.3369 },
-    category: 'BEACH', price: 3500, highlights: ['Playa virgen', 'Aguas cristalinas', 'Día de playa todo incluido'],
-    summary: 'Una playa escondida y poco visitada para desconectarte del mundo.', image: 'fiesta-playa', dates: ['2027-01-30'],
+    category: 'BEACH', price: 3500, highlights: ['Casita de Colores', 'Puente de los Cayos', 'Playa El Valle', 'Playa Ermitaño'],
+    summary: 'Una playa escondida y poco visitada para desconectarte del mundo.', image: 'playa-ermitano', dates: ['2027-01-31'],
   },
 ];
 
@@ -210,7 +211,15 @@ async function seedDemo() {
     const tour = await prisma.tour.upsert({ where: { slug: t.slug }, update: data, create: { slug: t.slug, ...data } });
 
     await prisma.tourImage.deleteMany({ where: { tourId: tour.id } });
-    if (t.image) await prisma.tourImage.create({ data: { tourId: tour.id, url: `/images/tours/${t.image}.webp`, alt: t.name, sortOrder: 0 } });
+    if (t.image) {
+      // Portada: collage de las fotos del flyer. Luego cada parada con su nombre como texto alternativo.
+      await prisma.tourImage.createMany({
+        data: [
+          { tourId: tour.id, url: `/images/tours/flyers/${t.image}.webp`, alt: `${t.name}: ${t.highlights.join(', ')}`, sortOrder: 0 },
+          ...t.highlights.map((h, i) => ({ tourId: tour.id, url: `/images/tours/flyers/${t.image}-${i + 1}.webp`, alt: h, sortOrder: i + 1 })),
+        ],
+      });
+    }
 
     for (const iso of t.dates) {
       const start = new Date(`${iso}T00:00:00Z`);
@@ -218,7 +227,7 @@ async function seedDemo() {
       await prisma.tourDate.upsert({
         where: { tourId_startDate: { tourId: tour.id, startDate: start } },
         update: {},
-        create: { tourId: tour.id, startDate: start, endDate: end, capacity: 30, notes: 'Fecha de ejemplo (datos de demostración)' },
+        create: { tourId: tour.id, startDate: start, endDate: end, capacity: 30, notes: 'Fecha publicada en Instagram; capacidad 30 es un supuesto por confirmar' },
       });
     }
 

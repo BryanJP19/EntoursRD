@@ -17,6 +17,13 @@ const PHOTOS = [
   { src: '/images/tours/punta-cana-macao.webp', alt: 'Playa Macao' },
   { src: '/images/tours/grupales.webp', alt: 'Viaje en grupo' },
   { src: '/images/tours/corporativo.webp', alt: 'Evento corporativo' },
+  // Fotos de los flyers de enero publicados en @entoursrd.
+  ...([
+    ['barahona-1', 'Mirador Playa San Rafael, Barahona'], ['barahona-2', 'Los Pocitos, Barahona'], ['samana-3', 'Playa Rincón, Samaná'],
+    ['samana-4', 'Caño Frío, Samaná'], ['punta-rucia-2', 'Cayo Arena'], ['punta-rucia-4', 'Manglares de Punta Rucia'],
+    ['punta-cana-4', 'Cueva taína, Punta Cana'], ['isla-saona-1', 'Catamarán a Isla Saona'], ['constanza-1', 'Salto de Aguas Blancas, Constanza'],
+    ['constanza-3', 'Valle Nuevo (La Pirámide)'], ['ecoaldea-3', 'Fogata en la Ecoaldea'], ['playa-ermitano-4', 'Playa Ermitaño'],
+  ] as const).map(([f, alt]) => ({ src: `/images/tours/flyers/${f}.webp`, alt })),
 ];
 
 export function GalleryPage() {
