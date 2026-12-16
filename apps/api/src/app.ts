@@ -27,6 +27,8 @@ import { campaignsRouter } from './modules/admin/campaigns';
 import { unsubscribeRouter } from './modules/public/unsubscribe';
 import { automationsRouter, messagesRouter, notificationsRouter } from './modules/admin/automations';
 import { reportsRouter } from './modules/admin/reports';
+import { reviewsRouter } from './modules/admin/reviews';
+import { accountRouter } from './modules/account/routes';
 import { seoRouter } from './modules/seo/routes';
 import { PAYMENT_METHODS } from '@entours/shared';
 import { onlineMethodAvailable } from './integrations/payments';
@@ -65,6 +67,7 @@ export function createApp() {
   app.use('/api', bookingsRouter);
   app.use('/api', leadsRouter);
   app.use('/api/unsubscribe', unsubscribeRouter);
+  app.use('/api/account', accountRouter);
   app.get('/api/payment-methods', (_req, res) => {
     res.json({
       items: Object.entries(PAYMENT_METHODS)
@@ -94,6 +97,7 @@ export function createApp() {
   admin.use('/messages', messagesRouter);
   admin.use('/notifications', notificationsRouter);
   admin.use('/reports', reportsRouter);
+  admin.use('/reviews', reviewsRouter);
   app.use('/api/admin', admin);
 
   app.use(notFoundHandler);

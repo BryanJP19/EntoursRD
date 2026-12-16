@@ -42,6 +42,8 @@
 | admin/campaigns | `/api/admin/campaigns…` (audiencia, CSV, cupones, estado) | Audiencia solo con consentimiento y sin demo; no envía mensajes (canales sin conectar) |
 | admin/automations | `/api/admin/automations…`, `/api/admin/messages`, `/api/admin/notifications` | Reglas en `src/automations/` (idempotentes), programador con candado en BD, registro de mensajes, avisos con lectura por persona |
 | admin/reports | `/api/admin/reports/{sales,collections,departures,tours,customers,expenses}` | JSON `{columns, rows, totals}` o `?format=csv` (`lib/csv.ts`); rentabilidad y gastos exigen `finance.read`; exportaciones auditadas |
+| account | `/api/account…`, `/api/auth/password` | Portal del cliente: todo filtrado por `req.user.customerId`; opiniones pendientes hasta moderación |
+| admin/reviews | `/api/admin/reviews` | Moderación de opiniones (`customers.read` / `customers.write`) |
 | public/unsubscribe | `POST /api/unsubscribe` | Baja con token HMAC del id del cliente (`lib/unsubscribe.ts`) |
 | seo | `/sitemap.xml` | |
 
@@ -113,4 +115,4 @@ y la interfaz lo muestra como "Próximamente". No se simulan envíos ni cobros.
 | 8 | Automatización | ✅ |
 | 9 | Reportes | ✅ |
 | 10 | Pruebas, despliegue, documentación de producción ([DESPLIEGUE.md](DESPLIEGUE.md)) | ✅ guía; hosting por elegir |
-| — | Portal del cliente `/mi-cuenta` | siguiente |
+| — | Portal del cliente `/mi-cuenta` | ✅ |

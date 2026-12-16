@@ -1,5 +1,5 @@
 import { Router, type Response } from 'express';
-import { forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from '@entours/shared';
+import { changePasswordSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema } from '@entours/shared';
 import { config } from '../../config';
 import { authLimiter } from '../../middleware/rateLimit';
 import { requireAuth } from '../../middleware/auth';
@@ -68,6 +68,17 @@ authRouter.post('/reset-password', authLimiter, async (req, res) => {
   const { token, password } = resetPasswordSchema.parse(req.body);
   await auth.resetPassword(req, token, password);
   res.json({ message: 'Contraseña actualizada. Ya puedes iniciar sesión.' });
+});
+
+// Va bajo /api/auth porque la cookie de sesión solo viaja a esta ruta: así se conserva la sesión actual.
+authRouter.post('/password', authLimiter, requireAuth, async (req, res) => {
+  const { currentPassword, newPassword } = changePasswordSchema.parse(req.body);
+  const ok = await auth.changePassword(req, req.user!.id, req.cookies?.[COOKIE], currentPassword, newPassword);
+  if (!ok) {
+    res.status(400).json({ error: { code: 'VALIDATION_ERROR', message: 'Revisa los datos enviados.', fields: { currentPassword: ['La contraseña actual no es correcta.'] } } });
+    return;
+  }
+  res.json({ message: 'Contraseña actualizada. Cerramos tu sesión en los demás dispositivos.' });
 });
 
 authRouter.get('/me', requireAuth, (req, res) => {

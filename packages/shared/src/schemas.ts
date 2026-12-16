@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { es } from 'zod/v4/locales';
+
+// Mensajes de validación por defecto en español (web y API comparten este módulo).
+z.config(es());
 import { BOOKING_TYPES, PAYMENT_PLANS, PAYMENT_METHODS, TOUR_CATEGORIES } from './constants';
 
 const keys = <T extends Record<string, unknown>>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
@@ -94,8 +98,8 @@ export const passwordSchema = z
   .regex(/[0-9]/, 'Incluye al menos un número.');
 
 export const registerSchema = z.object({
-  firstName: z.string().trim().min(2).max(60),
-  lastName: z.string().trim().min(2).max(60),
+  firstName: z.string().trim().min(2, 'Escribe tu nombre.').max(60),
+  lastName: z.string().trim().min(2, 'Escribe tu apellido.').max(60),
   email: emailSchema,
   phone: phoneSchema.optional().or(z.literal('')),
   password: passwordSchema,
@@ -127,3 +131,22 @@ export const tourFiltersSchema = z.object({
   sort: z.enum(['date', 'price_asc', 'price_desc', 'name']).optional(),
 });
 export type TourFilters = z.input<typeof tourFiltersSchema>;
+
+/* ───────────── Portal del cliente (/mi-cuenta) ───────────── */
+
+export const accountProfileSchema = z.object({
+  firstName: z.string().trim().min(2, 'Escribe tu nombre.').max(60),
+  lastName: z.string().trim().min(2, 'Escribe tu apellido.').max(60),
+  phone: phoneSchema,
+  birthDate: z.union([z.literal(''), z.iso.date('Fecha no válida.')]).optional(),
+});
+export const accountConsentSchema = z.object({ marketingConsent: z.boolean() });
+export const changePasswordSchema = z
+  .object({ currentPassword: z.string().min(1, 'Escribe tu contraseña actual.').max(128), newPassword: passwordSchema })
+  .refine((v) => v.currentPassword !== v.newPassword, { path: ['newPassword'], message: 'La nueva contraseña debe ser distinta de la actual.' });
+export const reviewInputSchema = z.object({
+  bookingId: z.string().min(1),
+  rating: z.number().int().min(1, 'Elige de 1 a 5 estrellas.').max(5),
+  comment: z.string().trim().min(10, 'Cuéntanos un poco más (mínimo 10 caracteres).').max(1000),
+});
+export const reviewModerationSchema = z.object({ status: z.enum(['APPROVED', 'REJECTED']) });

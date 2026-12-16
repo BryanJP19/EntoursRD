@@ -97,6 +97,10 @@ const router = createBrowserRouter([
             lazy: admin('CrmPage', () => import('./admin/pages/CrmPage')),
           },
           {
+            path: 'opiniones',
+            lazy: admin('ReviewsPage', () => import('./admin/pages/ReviewsPage')),
+          },
+          {
             path: 'reportes',
             lazy: admin('ReportsPage', () => import('./admin/pages/ReportsPage')),
           },
@@ -161,6 +165,36 @@ const router = createBrowserRouter([
       {
         path: '/mi-reserva',
         lazy: page(() => import('./pages/LookupPage'), 'LookupPage'),
+      },
+      // Cuenta del cliente: la sesión solo se consulta en estas rutas.
+      {
+        element: (
+          <AuthProvider>
+            <Outlet />
+          </AuthProvider>
+        ),
+        children: [
+          {
+            path: '/entrar',
+            lazy: page(() => import('./pages/account/AuthPages'), 'LoginPage'),
+          },
+          {
+            path: '/crear-cuenta',
+            lazy: page(() => import('./pages/account/AuthPages'), 'RegisterPage'),
+          },
+          {
+            path: '/recuperar',
+            lazy: page(() => import('./pages/account/AuthPages'), 'ForgotPasswordPage'),
+          },
+          {
+            path: '/restablecer',
+            lazy: page(() => import('./pages/account/AuthPages'), 'ResetPasswordPage'),
+          },
+          {
+            path: '/mi-cuenta',
+            lazy: page(() => import('./pages/account/AccountPage'), 'AccountPage'),
+          },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],
