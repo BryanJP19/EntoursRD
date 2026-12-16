@@ -112,4 +112,5 @@ y la interfaz lo muestra como "Próximamente". No se simulan envíos ni cobros.
 | 7 | CRM | ✅ |
 | 8 | Automatización | ✅ |
 | 9 | Reportes | ✅ |
-| 10 | Pruebas, despliegue, documentación de producción | siguiente |
+| 10 | Pruebas, despliegue, documentación de producción ([DESPLIEGUE.md](DESPLIEGUE.md)) | ✅ guía; hosting por elegir |
+| — | Portal del cliente `/mi-cuenta` | siguiente |

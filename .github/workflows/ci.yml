@@ -30,3 +30,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  docker-api:
+    # Comprueba que la imagen de la API se construye (no la publica en ningún registro).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f apps/api/Dockerfile -t entoursrd-api:ci .

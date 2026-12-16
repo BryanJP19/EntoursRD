@@ -56,6 +56,9 @@ async function seedSecurity() {
   const email = process.env.SEED_ADMIN_EMAIL;
   const password = process.env.SEED_ADMIN_PASSWORD;
   if (email && password) {
+    if (process.env.NODE_ENV === 'production' && (password === 'CambiaEsta2027' || password.length < 12)) {
+      throw new Error('SEED_ADMIN_PASSWORD es la de ejemplo o tiene menos de 12 caracteres. Usa una contraseña real en producción.');
+    }
     const admin = await prisma.role.findUniqueOrThrow({ where: { key: 'ADMIN' } });
     const exists = await prisma.user.findUnique({ where: { email } });
     if (!exists) {
