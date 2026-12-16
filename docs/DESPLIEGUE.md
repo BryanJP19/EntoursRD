@@ -1,7 +1,36 @@
 # Despliegue de EntoursRD
 
-Esta guía lleva la plataforma (web, API y base de datos) a producción. Nada de aquí se ha
-desplegado todavía: falta elegir el hosting de la API y la base de datos.
+**Producción actual: Vercel (web + API) y Neon (PostgreSQL).** Ver la sección 0. Las opciones A y B
+quedan como alternativas (contenedor o VPS).
+
+## 0. Vercel + Neon (en uso)
+
+* **Un solo proyecto de Vercel** (`entoursrd`, conectado al repositorio, rama de producción `main`).
+  La web es estática (`apps/web/dist`) y la API es una función (`api/index.mjs` →
+  `apps/api/dist/vercel.js`). `vercel.json` envía `/api/*` y `/sitemap.xml` a la función y el resto a
+  la aplicación React, así web y API comparten dominio (necesario para la cookie de sesión).
+* **Build** (`scripts/vercel-build.sh`): en producción aplica las migraciones con la conexión directa
+  de Neon (`DATABASE_URL_UNPOOLED`) y ejecuta el seed idempotente (roles, permisos, plantillas,
+  administrador inicial si no existe y tours iniciales solo si la base no tiene tours). Las vistas
+  previas no tocan la base de producción.
+* **Base de datos**: proyecto `entoursrd` en Neon (organización BJ Company, us-east-1). La app usa la
+  conexión con pooler (`DATABASE_URL`).
+* **Automatizaciones**: no hay servidor permanente; Vercel Cron llama una vez al día (12:00 UTC,
+  8:00 en RD) a `/api/cron/automations` con `CRON_SECRET`. El plan gratuito de Vercel solo permite
+  tareas diarias; con el plan Pro se puede subir la frecuencia en `vercel.json`. El botón
+  "Ejecutar ahora" del panel sigue disponible.
+* **Documentos**: Vercel Blob privado (`entoursrd-documentos`); la variable `BLOB_READ_WRITE_TOKEN` la
+  crea Vercel al conectar el almacén. Sin esa variable se usa la carpeta `UPLOAD_DIR`.
+  Límite por archivo en Vercel: 4 MB (`MAX_UPLOAD_MB=4`), porque una petición no puede pasar de 4.5 MB.
+* **Variables** (Vercel → Settings → Environment Variables, entorno Production): `DATABASE_URL`,
+  `DATABASE_URL_UNPOOLED`, `JWT_ACCESS_SECRET`, `CRON_SECRET`, `PUBLIC_SITE_URL`, `CORS_ORIGINS`,
+  `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_DEMO_DATA`, `MAX_UPLOAD_MB`, `AUTOMATIONS_ENABLED`,
+  `MAIL_FROM` y `BLOB_READ_WRITE_TOKEN`. No definas `NODE_ENV`: Vercel ya usa `production` al ejecutar
+  y, si se define, `npm ci` omite las dependencias de compilación.
+* **Dominio propio**: agrégalo en Vercel → Settings → Domains y cambia `PUBLIC_SITE_URL` y
+  `CORS_ORIGINS` a ese dominio; luego vuelve a desplegar.
+* **Respaldos**: Neon guarda historial para restaurar a un momento anterior (6 h en el plan
+  gratuito). Para copias diarias fuera de Neon usa `scripts/backup-db.sh` con `DATABASE_URL_UNPOOLED`.
 
 ## 1. Piezas
 

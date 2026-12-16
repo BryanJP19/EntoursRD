@@ -6,7 +6,9 @@
 // - Los registros financieros no se borran: se anulan (status) para preservar la integridad contable.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // native = desarrollo/Docker; rhel-openssl-3.0.x = funciones de Vercel
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
