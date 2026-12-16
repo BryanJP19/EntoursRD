@@ -10,7 +10,7 @@
 | API, base de datos, autenticación, roles y permisos, auditoría | ✅ Fase 5 (base) |
 | Panel `/admin` (ERP: resumen, reservas, tours y rentabilidad, operación y asistencia, finanzas, proveedores, vehículos, personal, documentos, usuarios, bitácora) | ✅ Fase 6 |
 | CRM (clientes, embudo Kanban, prospectos, seguimientos, campañas con consentimiento y cupones) | ✅ Fase 7 |
-| Automatizaciones (WhatsApp, correo, recordatorios) | ⏳ Fase 8 (interfaces preparadas, sin conectar) |
+| Automatizaciones (recordatorios, seguimientos, lista de espera, avisos internos, registro de mensajes) | ✅ Fase 8 (correo y WhatsApp sin conectar: los mensajes quedan redactados para envío manual) |
 | Reportes y exportaciones | ⏳ Fase 9 |
 | Portal del cliente `/mi-cuenta` y fidelización | ⏳ (API de registro/login lista) |
 
@@ -90,6 +90,27 @@ Reglas del CRM y las campañas:
 - El segmento del cliente lo decide el equipo; el sistema solo sugiere "Frecuente" (3+ viajes) o
   "Inactivo" (12 meses sin viajar).
 
+Automatizaciones (`/admin/automatizaciones`, solo Administración y Gerencia):
+
+| Regla | Qué hace | Por defecto |
+| --- | --- | --- |
+| Recordatorio del viaje | Mensaje el día antes de la salida (reservas confirmadas o con pago) | Activa |
+| Balance pendiente | Mensaje con lo que falta cuando la salida está cerca; se repite cada N días como máximo | Activa (7 días antes, cada 3) |
+| Reservas sin pago | Crea un seguimiento en el CRM y avisa a ventas | Activa (48 h) |
+| Prospectos sin contactar | Aviso interno a ventas | Activa (24 h) |
+| Lista de espera | Si se liberan cupos, avisa en orden a quien cabe y a ventas | Activa |
+| Segmentos | Aplica el segmento sugerido (Frecuente / Inactivo) | Apagada |
+
+- Corren dentro de la API cada `AUTOMATIONS_INTERVAL_MIN` minutos (`AUTOMATIONS_ENABLED`), con un candado
+  en la base de datos para no ejecutarse dos veces a la vez. También hay botón "Ejecutar ahora".
+- Cada caso se atiende una sola vez (clave de deduplicación por reserva, prospecto o persona).
+- Los mensajes **no se envían**: correo y WhatsApp no están conectados. Quedan en `/admin/mensajes`
+  con el texto listo, un enlace para abrirlo en WhatsApp o el correo, y el botón "Ya lo envié".
+  Los mensajes de marketing sin consentimiento se omiten y quedan registrados como omitidos.
+  El texto de los correos de contraseña no se guarda.
+- Las plantillas se editan desde el panel; solo admiten las variables que ya tenían.
+- La campana del panel muestra los avisos internos por rol; cada persona los marca como leídos por separado.
+
 Los documentos se guardan en `UPLOAD_DIR` (fuera de la carpeta pública) y solo se descargan con sesión.
 Se aceptan PDF, JPG, PNG y WEBP; el tipo se comprueba por el contenido del archivo, no por la extensión.
 
@@ -110,7 +131,10 @@ brutas vs. cobros, anulación de gastos, cuentas por pagar con pagos parciales, 
 vehículos sin choques, asistencia, subida segura de documentos y gestión de usuarios; y en el
 CRM: vendido vs. cobrado por cliente, consentimiento con evidencia, enlace de baja firmado,
 conversión de prospectos, movimiento en el embudo, seguimientos vencidos, audiencia de campañas
-solo con consentimiento, CSV sin inyección de fórmulas y cupones ligados al estado de la campaña.
+solo con consentimiento, CSV sin inyección de fórmulas y cupones ligados al estado de la campaña;
+y en automatizaciones: mensajes registrados sin simular envíos, recordatorios sin duplicados,
+seguimientos de reservas sin pago, lista de espera por orden y tamaño, reglas apagadas,
+validación de parámetros y plantillas, y avisos internos con lectura por persona.
 
 ## Variables de entorno
 

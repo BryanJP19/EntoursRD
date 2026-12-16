@@ -40,6 +40,7 @@
 | admin/customers | `/api/admin/customers…` (lista con totales, ficha, alta, edición, consentimiento) | Vendido/cobrado calculado en una sola consulta; alta de consentimiento exige evidencia |
 | admin/crm | `/api/admin/crm/summary, staff, leads, pipeline, opportunities, interactions, tasks` | Kanban con posiciones por columna; perder exige motivo; cambios de etapa en la bitácora |
 | admin/campaigns | `/api/admin/campaigns…` (audiencia, CSV, cupones, estado) | Audiencia solo con consentimiento y sin demo; no envía mensajes (canales sin conectar) |
+| admin/automations | `/api/admin/automations…`, `/api/admin/messages`, `/api/admin/notifications` | Reglas en `src/automations/` (idempotentes), programador con candado en BD, registro de mensajes, avisos con lectura por persona |
 | public/unsubscribe | `POST /api/unsubscribe` | Baja con token HMAC del id del cliente (`lib/unsubscribe.ts`) |
 | seo | `/sitemap.xml` | |
 
@@ -108,6 +109,6 @@ y la interfaz lo muestra como "Próximamente". No se simulan envíos ni cobros.
 | 5 | Backend, autenticación, seguridad | ✅ base |
 | 6 | ERP `/admin` | ✅ |
 | 7 | CRM | ✅ |
-| 8 | Automatización | siguiente |
-| 9 | Reportes | |
+| 8 | Automatización | ✅ |
+| 9 | Reportes | siguiente |
 | 10 | Pruebas, despliegue, documentación de producción | |

@@ -6,6 +6,7 @@ import { useAuth, authApi } from '../lib/auth';
 import { formatDate } from '../lib/format';
 import { Spinner, ToastProvider } from './ui';
 import { NAV } from './nav';
+import { NotificationBell } from './Notifications';
 
 const THEME_KEY = 'entours-admin-theme';
 
@@ -68,6 +69,7 @@ export function AdminLayout() {
             <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-ink/8 bg-white/90 px-4 backdrop-blur dark:border-white/10 dark:bg-neutral-900/90 sm:px-6">
               <button className="rounded-lg p-2 hover:bg-ink/5 dark:hover:bg-white/10 lg:hidden" aria-label="Abrir menú" onClick={() => setMenu(true)}><Menu className="size-5" /></button>
               <GlobalSearch />
+              <NotificationBell />
               <button onClick={() => setDark((d) => !d)} className="rounded-lg p-2 hover:bg-ink/5 dark:hover:bg-white/10" aria-label={dark ? 'Usar modo claro' : 'Usar modo oscuro'} title={dark ? 'Modo claro' : 'Modo oscuro'}>
                 {dark ? <Sun className="size-5" /> : <Moon className="size-5" />}
               </button>

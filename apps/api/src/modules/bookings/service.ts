@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import type { Request } from 'express';
 import {
   calculatePrice,
+  formatMoney,
   PricingError,
   statusFromPayments,
   toCents,
@@ -277,7 +278,7 @@ export async function createBooking(req: Request, input: BookingCreateInput & { 
         await tx.tourDate.update({ where: { id: date.id }, data: { seatsBooked: { increment: seatsReserved } } });
         if (coupon) await tx.coupon.update({ where: { id: coupon.row.id }, data: { usedCount: { increment: 1 } } });
 
-        await notifyRole('SALES', { type: 'booking.created', title: 'Nueva reserva', body: `${code} · ${tour.name} · ${participants} persona(s)`, link: `/admin/reservas/${created.id}` }, tx);
+        await notifyRole('SALES', { type: 'booking.created', title: 'Nueva reserva', body: `${code} · ${tour.name} · ${participants} persona(s)`, link: `/admin/reservas?id=${created.id}` }, tx);
         await audit(req, { action: 'booking.create', entity: 'Booking', entityId: created.id, after: { code, total: pricing.total, seatsReserved } }, tx);
         return { booking: created, created: true };
       },
@@ -302,7 +303,10 @@ export async function createBooking(req: Request, input: BookingCreateInput & { 
     channel: 'EMAIL',
     to: booking.customer.email,
     templateKey: 'booking_received',
-    variables: { code: booking.code, tour: booking.tourDate.tour.name, total: Number(booking.total) },
+    variables: { name: booking.customer.firstName, code: booking.code, tour: booking.tourDate.tour.name, total: formatMoney(Number(booking.total)) },
+    customerId: booking.customerId,
+    bookingId: booking.id,
+    dedupeKey: `booking_received:${booking.id}`,
   });
   return { booking, created: true };
 }
@@ -354,7 +358,7 @@ export async function recordPayment(
     const amountPaid = (toCents(Number(b.amountPaid)) + toCents(input.amount)) / 100;
     const status = statusFromPayments(b.status, Number(b.total), amountPaid);
     await tx.booking.update({ where: { id: b.id }, data: { amountPaid, status } });
-    await notifyRole('ACCOUNTING', { type: 'payment.recorded', title: 'Pago registrado', body: `${b.code}: RD$${input.amount}`, link: `/admin/reservas/${b.id}` }, tx);
+    await notifyRole('ACCOUNTING', { type: 'payment.recorded', title: 'Pago registrado', body: `${b.code}: ${formatMoney(input.amount)}`, link: `/admin/reservas?id=${b.id}` }, tx);
     await audit(req, { action: 'payment.record', entity: 'Booking', entityId: b.id, before: { status: b.status, amountPaid: b.amountPaid }, after: { status, amountPaid, paymentId: payment.id } }, tx);
     return tx.booking.findUniqueOrThrow({ where: { id: b.id }, include: bookingInclude });
   });
@@ -391,7 +395,7 @@ export async function cancelBooking(req: Request, bookingId: string, reason: str
     await lockTourDate(tx, b.tourDateId);
     await tx.tourDate.update({ where: { id: b.tourDateId }, data: { seatsBooked: { decrement: b.seatsReserved } } });
     await tx.booking.update({ where: { id: b.id }, data: { status: 'CANCELLED', cancelledAt: new Date(), cancellationReason: reason } });
-    await notifyRole('SALES', { type: 'booking.cancelled', title: 'Reserva cancelada', body: `${b.code}: ${reason}`, link: `/admin/reservas/${b.id}` }, tx);
+    await notifyRole('SALES', { type: 'booking.cancelled', title: 'Reserva cancelada', body: `${b.code}: ${reason}`, link: `/admin/reservas?id=${b.id}` }, tx);
     await audit(req, { action: 'booking.cancel', entity: 'Booking', entityId: b.id, before: { status: b.status }, after: { status: 'CANCELLED', reason } }, tx);
     return tx.booking.findUniqueOrThrow({ where: { id: b.id }, include: bookingInclude });
   });
@@ -429,7 +433,7 @@ export async function joinWaitlist(input: { tourDateId: string; fullName: string
   if (!date || date.status === 'CANCELLED') throw notFound('La fecha seleccionada no existe.');
   try {
     const entry = await prisma.waitlistEntry.create({ data: input });
-    await notifyRole('SALES', { type: 'waitlist.joined', title: 'Lista de espera', body: `${input.fullName} (${input.participants}) espera cupo.` });
+    await notifyRole('SALES', { type: 'waitlist.joined', title: 'Lista de espera', body: `${input.fullName} (${input.participants}) espera cupo.`, link: '/admin/operacion' });
     return entry;
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
