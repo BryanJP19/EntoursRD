@@ -39,13 +39,27 @@ export async function authApi<T>(path: string, init: Parameters<typeof api>[1] =
   }
 }
 
-/** URL de descarga de un archivo protegido (se pide con fetch y se abre como blob). */
-export async function openProtectedFile(path: string) {
+async function fetchProtected(path: string) {
   if (!accessToken) await refreshToken();
-  const res = await fetch(`${import.meta.env.VITE_API_URL ?? ''}/api${path}`, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {}, credentials: 'include' });
-  if (!res.ok) throw new ApiError(res.status, 'DOWNLOAD', 'No se pudo abrir el archivo.');
-  const url = URL.createObjectURL(await res.blob());
+  const get = () => fetch(`${import.meta.env.VITE_API_URL ?? ''}/api${path}`, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {}, credentials: 'include' });
+  let res = await get();
+  if (res.status === 401 && (await refreshToken())) res = await get();
+  if (!res.ok) throw new ApiError(res.status, 'DOWNLOAD', 'No se pudo obtener el archivo.');
+  return URL.createObjectURL(await res.blob());
+}
+
+/** Abre un archivo protegido (se pide con fetch y se abre como blob). */
+export async function openProtectedFile(path: string) {
+  const url = await fetchProtected(path);
   window.open(url, '_blank', 'noopener');
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+/** Descarga un archivo protegido (p. ej. un CSV) con el nombre indicado. */
+export async function downloadProtectedFile(path: string, filename: string) {
+  const url = await fetchProtected(path);
+  const a = Object.assign(document.createElement('a'), { href: url, download: filename });
+  a.click();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 

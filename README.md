@@ -9,7 +9,7 @@
 | Motor de reservas (8 pasos, capacidad, lista de espera, cupones, abonos) | ✅ Fase 4 |
 | API, base de datos, autenticación, roles y permisos, auditoría | ✅ Fase 5 (base) |
 | Panel `/admin` (ERP: resumen, reservas, tours y rentabilidad, operación y asistencia, finanzas, proveedores, vehículos, personal, documentos, usuarios, bitácora) | ✅ Fase 6 |
-| CRM (pipeline Kanban, seguimiento, campañas) | ⏳ Fase 7 (tablas y captura de prospectos listas) |
+| CRM (clientes, embudo Kanban, prospectos, seguimientos, campañas con consentimiento y cupones) | ✅ Fase 7 |
 | Automatizaciones (WhatsApp, correo, recordatorios) | ⏳ Fase 8 (interfaces preparadas, sin conectar) |
 | Reportes y exportaciones | ⏳ Fase 9 |
 | Portal del cliente `/mi-cuenta` y fidelización | ⏳ (API de registro/login lista) |
@@ -62,7 +62,7 @@ crean las cuentas del equipo con su rol; cada rol ve solo sus módulos:
 | --- | --- |
 | Administrador | Todo, incluida la gestión de usuarios y la bitácora |
 | Gerente | Todo menos la gestión de usuarios |
-| Ventas | Resumen (sin cifras de costos), reservas, tours (sin costos) |
+| Ventas | Resumen (sin cifras de costos), reservas, clientes, CRM, campañas (solo lectura), tours (sin costos) |
 | Operaciones | Resumen, reservas, tours, operación, vehículos, personal, documentos |
 | Contabilidad | Resumen completo, reservas y pagos, tours con rentabilidad, finanzas, proveedores, documentos |
 
@@ -75,6 +75,20 @@ Reglas financieras del panel:
 - Pagar una factura de proveedor crea automáticamente el gasto correspondiente (no se registra dos veces).
 - Gastos, ingresos y facturas no se borran: se **anulan** con motivo, que queda en la bitácora.
 - El módulo es un control de gestión interno: no emite comprobantes fiscales ni declara cumplimiento con la DGII.
+
+Reglas del CRM y las campañas:
+
+- Los prospectos llegan del formulario de contacto. Al convertirlos en cliente solo se conserva el
+  permiso de promociones si la persona marcó la casilla.
+- Un cliente creado a mano no recibe promociones. Para darle el alta hay que anotar la evidencia
+  (cómo y cuándo lo autorizó); la baja es inmediata. Ambos cambios quedan en la bitácora.
+- La audiencia de una campaña excluye siempre a quien no autorizó, se dio de baja o es dato de demostración.
+- El correo y WhatsApp **no están conectados**: el panel no envía mensajes. Se puede exportar la
+  audiencia autorizada (CSV con el enlace de baja de cada persona, `PUBLIC_SITE_URL/baja?t=…`) para
+  un envío manual. Los resultados se miden con los cupones de la campaña, que solo valen mientras
+  la campaña está activa.
+- El segmento del cliente lo decide el equipo; el sistema solo sugiere "Frecuente" (3+ viajes) o
+  "Inactivo" (12 meses sin viajar).
 
 Los documentos se guardan en `UPLOAD_DIR` (fuera de la carpeta pública) y solo se descargan con sesión.
 Se aceptan PDF, JPG, PNG y WEBP; el tipo se comprueba por el contenido del archivo, no por la extensión.
@@ -93,7 +107,10 @@ reservas duplicadas, idempotencia, cupones, abonos → pagado, cancelación y re
 liberación de cupos, permisos por rol, rotación de sesiones y recuperación de contraseña; y en el
 ERP: visibilidad de costos por rol, publicación de tours, rentabilidad y punto de equilibrio, ventas
 brutas vs. cobros, anulación de gastos, cuentas por pagar con pagos parciales, asignación de
-vehículos sin choques, asistencia, subida segura de documentos y gestión de usuarios.
+vehículos sin choques, asistencia, subida segura de documentos y gestión de usuarios; y en el
+CRM: vendido vs. cobrado por cliente, consentimiento con evidencia, enlace de baja firmado,
+conversión de prospectos, movimiento en el embudo, seguimientos vencidos, audiencia de campañas
+solo con consentimiento, CSV sin inyección de fórmulas y cupones ligados al estado de la campaña.
 
 ## Variables de entorno
 
