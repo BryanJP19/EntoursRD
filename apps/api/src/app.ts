@@ -20,6 +20,10 @@ import { employeesRouter, operationsRouter, suppliersRouter, vehiclesRouter } fr
 import { documentsRouter } from './modules/admin/documents';
 import { auditRouter, usersRouter } from './modules/admin/users';
 import { searchRouter } from './modules/admin/search';
+import { customersRouter } from './modules/admin/customers';
+import { crmRouter } from './modules/admin/crm';
+import { campaignsRouter } from './modules/admin/campaigns';
+import { unsubscribeRouter } from './modules/public/unsubscribe';
 import { seoRouter } from './modules/seo/routes';
 import { PAYMENT_METHODS } from '@entours/shared';
 import { onlineMethodAvailable } from './integrations/payments';
@@ -49,6 +53,7 @@ export function createApp() {
   app.use('/api', catalogRouter);
   app.use('/api', bookingsRouter);
   app.use('/api', leadsRouter);
+  app.use('/api/unsubscribe', unsubscribeRouter);
   app.get('/api/payment-methods', (_req, res) => {
     res.json({
       items: Object.entries(PAYMENT_METHODS)
@@ -71,6 +76,9 @@ export function createApp() {
   admin.use('/users', usersRouter);
   admin.use('/audit', auditRouter);
   admin.use('/search', searchRouter);
+  admin.use('/customers', customersRouter);
+  admin.use('/crm', crmRouter);
+  admin.use('/campaigns', campaignsRouter);
   app.use('/api/admin', admin);
 
   app.use(notFoundHandler);

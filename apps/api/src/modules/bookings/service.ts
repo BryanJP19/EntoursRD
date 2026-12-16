@@ -47,11 +47,13 @@ async function resolveAddons(db: Tx | typeof prisma, tourId: string, requested: 
 async function resolveCoupon(db: Tx | typeof prisma, code: string | undefined, tourId: string, lock: boolean) {
   if (!code) return null;
   if (lock) await db.$queryRaw`SELECT id FROM coupons WHERE code = ${code} FOR UPDATE`;
-  const c = await db.coupon.findUnique({ where: { code } });
+  const c = await db.coupon.findUnique({ where: { code }, include: { campaign: { select: { status: true } } } });
   const now = new Date();
   if (
     !c ||
     !c.isActive ||
+    // Un cupón de campaña solo vale mientras la campaña está activa.
+    (c.campaign && c.campaign.status !== 'ACTIVE') ||
     (c.validFrom && c.validFrom > now) ||
     (c.validTo && c.validTo < now) ||
     (c.maxUses != null && c.usedCount >= c.maxUses) ||
@@ -211,12 +213,13 @@ export async function createBooking(req: Request, input: BookingCreateInput & { 
               referralCode: referralCode(),
               marketingConsent: Boolean(c.marketingConsent),
               consentAt: c.marketingConsent ? new Date() : null,
+              consentSource: c.marketingConsent ? 'Casilla marcada al reservar en la web' : null,
               userId: req.user?.role === 'CUSTOMER' && req.user.email === c.email ? req.user.id : null,
             },
           });
           await notifyRole('SALES', { type: 'customer.created', title: 'Nuevo cliente', body: `${c.firstName} ${c.lastName} se registró al reservar.`, link: `/admin/clientes/${customer.id}` }, tx);
         } else if (c.marketingConsent && !customer.marketingConsent) {
-          customer = await tx.customer.update({ where: { id: customer.id }, data: { marketingConsent: true, consentAt: new Date(), unsubscribedAt: null } });
+          customer = await tx.customer.update({ where: { id: customer.id }, data: { marketingConsent: true, consentAt: new Date(), consentSource: 'Casilla marcada al reservar en la web', unsubscribedAt: null } });
         }
 
         const duplicate = await tx.booking.findFirst({ where: { customerId: customer.id, tourDateId: date.id, status: { not: 'CANCELLED' } }, select: { code: true } });

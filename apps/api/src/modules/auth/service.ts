@@ -61,6 +61,7 @@ export async function register(
           referralCode: referralCode(),
           marketingConsent: input.marketingConsent,
           consentAt: input.marketingConsent ? new Date() : null,
+          consentSource: input.marketingConsent ? 'Casilla marcada al crear la cuenta' : null,
           userId: user.id,
         },
       });

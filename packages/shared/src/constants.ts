@@ -158,3 +158,32 @@ export const TOUR_STATUS = { DRAFT: 'Borrador', PUBLISHED: 'Publicado', ARCHIVED
 export const TOUR_DATE_STATUS = { OPEN: 'Abierta', CLOSED: 'Cerrada', CANCELLED: 'Cancelada', COMPLETED: 'Realizada' } as const;
 export const PAYABLE_STATUS = { PENDING: 'Pendiente', PARTIAL: 'Pago parcial', PAID: 'Pagada', VOIDED: 'Anulada' } as const;
 export const ATTENDANCE_STATUS = { PENDING: 'Sin marcar', PRESENT: 'Presente', ABSENT: 'Ausente' } as const;
+
+// ───────────── CRM y marketing ─────────────
+export const CUSTOMER_SEGMENTS = { NEW: 'Nuevo', FREQUENT: 'Frecuente', VIP: 'VIP', INACTIVE: 'Inactivo', POTENTIAL: 'Potencial' } as const;
+export type CustomerSegment = keyof typeof CUSTOMER_SEGMENTS;
+export const LEAD_STATUS = { NEW: 'Nuevo', CONTACTED: 'Contactado', QUALIFIED: 'Calificado', CONVERTED: 'Convertido en cliente', DISCARDED: 'Descartado' } as const;
+/** Etapas del embudo comercial, en el orden en que se muestran las columnas. */
+export const OPPORTUNITY_STAGES = {
+  NEW: 'Nuevo',
+  CONTACTED: 'Contactado',
+  INTERESTED: 'Interesado',
+  QUOTE_SENT: 'Cotización enviada',
+  BOOKING_PENDING: 'Reserva pendiente',
+  BOOKING_CONFIRMED: 'Reserva confirmada',
+  WON: 'Ganado',
+  LOST: 'Perdido',
+} as const;
+export type OpportunityStage = keyof typeof OPPORTUNITY_STAGES;
+export const INTERACTION_TYPES = { CALL: 'Llamada', WHATSAPP: 'WhatsApp', EMAIL: 'Correo', MEETING: 'Reunión', NOTE: 'Nota' } as const;
+export const TASK_STATUS = { OPEN: 'Pendiente', DONE: 'Hecha', CANCELLED: 'Cancelada' } as const;
+export const CAMPAIGN_STATUS = { DRAFT: 'Borrador', ACTIVE: 'Activa', PAUSED: 'Pausada', FINISHED: 'Terminada' } as const;
+export const CAMPAIGN_TYPES = {
+  SEASON: 'Temporada',
+  DESTINATION: 'Destino',
+  FREQUENT: 'Clientes frecuentes',
+  REACTIVATION: 'Reactivación de inactivos',
+  REFERRAL: 'Referidos',
+  OTHER: 'Otra',
+} as const;
+export const MESSAGE_CHANNELS = { EMAIL: 'Correo', WHATSAPP: 'WhatsApp', INTERNAL: 'Interno' } as const;
