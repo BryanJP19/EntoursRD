@@ -327,6 +327,8 @@ model Customer {
   notes            String?
   marketingConsent Boolean            @default(false)
   consentAt        DateTime?
+  /// De dónde viene el consentimiento (reserva web, registro, formulario, o la evidencia anotada por el equipo).
+  consentSource    String?
   unsubscribedAt   DateTime?
   referralCode     String             @unique
   referredById     String?
@@ -948,10 +950,12 @@ model Task {
   customer      Customer?         @relation(fields: [customerId], references: [id], onDelete: Cascade)
   opportunityId String?
   opportunity   SalesOpportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  completedAt   DateTime?
   createdAt     DateTime          @default(now())
   updatedAt     DateTime          @updatedAt
 
   @@index([assigneeId, status])
+  @@index([status, dueAt])
   @@map("tasks")
 }
 
@@ -967,6 +971,9 @@ model Campaign {
   name          String
   type          String // temporada, destino, clientes frecuentes...
   targetSegment CustomerSegment?
+  channel       MessageChannel  @default(EMAIL)
+  message       String?
+  notes         String?
   destinationId String?
   destination   Destination?    @relation(fields: [destinationId], references: [id], onDelete: SetNull)
   startsAt      DateTime?

@@ -37,6 +37,10 @@
 | admin/operations | `/api/admin/suppliers, vehicles, employees, operations…` | CRUD genérico (`admin/crud.ts`), asignaciones sin choque de vehículo, manifiesto y asistencia |
 | admin/documents | `/api/admin/documents…` | Archivos fuera de la carpeta pública, tipo verificado por firma, descarga autenticada |
 | admin/users | `/api/admin/users`, `/api/admin/audit`, `/api/admin/search` | Al cambiar rol o desactivar se revocan las sesiones |
+| admin/customers | `/api/admin/customers…` (lista con totales, ficha, alta, edición, consentimiento) | Vendido/cobrado calculado en una sola consulta; alta de consentimiento exige evidencia |
+| admin/crm | `/api/admin/crm/summary, staff, leads, pipeline, opportunities, interactions, tasks` | Kanban con posiciones por columna; perder exige motivo; cambios de etapa en la bitácora |
+| admin/campaigns | `/api/admin/campaigns…` (audiencia, CSV, cupones, estado) | Audiencia solo con consentimiento y sin demo; no envía mensajes (canales sin conectar) |
+| public/unsubscribe | `POST /api/unsubscribe` | Baja con token HMAC del id del cliente (`lib/unsubscribe.ts`) |
 | seo | `/sitemap.xml` | |
 
 ## 3. Base de datos
@@ -103,7 +107,7 @@ y la interfaz lo muestra como "Próximamente". No se simulan envíos ni cobros.
 | 4 | Reservas | ✅ |
 | 5 | Backend, autenticación, seguridad | ✅ base |
 | 6 | ERP `/admin` | ✅ |
-| 7 | CRM | siguiente |
-| 8 | Automatización | |
+| 7 | CRM | ✅ |
+| 8 | Automatización | siguiente |
 | 9 | Reportes | |
 | 10 | Pruebas, despliegue, documentación de producción | |

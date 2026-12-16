@@ -151,7 +151,7 @@ function GlobalSearch() {
             </button>
           ))}
           {res.tours.map((t) => <button key={t.id} className={item} onClick={() => go(`/admin/tours/${t.id}`)}><span>{t.name}</span><span className="text-xs text-ink/50 dark:text-white/50">Tour</span></button>)}
-          {res.customers.map((c) => <button key={c.id} className={item} onClick={() => go(`/admin/reservas?q=${encodeURIComponent(c.email)}`)}><span>{c.firstName} {c.lastName}<span className="block text-xs text-ink/50 dark:text-white/50">{c.email}</span></span><span className="text-xs text-ink/50 dark:text-white/50">Cliente</span></button>)}
+          {res.customers.map((c) => <button key={c.id} className={item} onClick={() => go(`/admin/clientes/${c.id}`)}><span>{c.firstName} {c.lastName}<span className="block text-xs text-ink/50 dark:text-white/50">{c.email}</span></span><span className="text-xs text-ink/50 dark:text-white/50">Cliente</span></button>)}
           {res.suppliers.map((s) => <button key={s.id} className={item} onClick={() => go(`/admin/proveedores?q=${encodeURIComponent(s.name)}`)}><span>{s.name}</span><span className="text-xs text-ink/50 dark:text-white/50">Proveedor</span></button>)}
         </div>
       )}

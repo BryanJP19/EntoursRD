@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { PAYMENT_METHODS, ROLE_KEYS, TOUR_CATEGORIES } from './constants';
+import { CAMPAIGN_STATUS, CAMPAIGN_TYPES, CUSTOMER_SEGMENTS, INTERACTION_TYPES, OPPORTUNITY_STAGES, PAYMENT_METHODS, ROLE_KEYS, TASK_STATUS, TOUR_CATEGORIES } from './constants';
+import { emailSchema, phoneSchema } from './schemas';
 
 const keys = <T extends Record<string, unknown>>(o: T) => Object.keys(o) as [keyof T & string, ...(keyof T & string)[]];
 const money = z.coerce.number().min(0, 'No puede ser negativo.').max(100_000_000);
@@ -171,3 +172,95 @@ export const userCreateSchema = z.object({
 export const userUpdateSchema = z.object({ role: z.enum(ROLE_KEYS).optional(), isActive: z.boolean().optional() });
 
 export const periodSchema = z.object({ from: isoDate.optional(), to: isoDate.optional() });
+
+// ───────────── CRM ─────────────
+const optId = z.string().trim().max(40).optional().or(z.literal('')).transform((v) => v || null);
+const optDateTime = z.union([z.literal('').transform(() => null), z.null(), z.coerce.date()]).optional().transform((v) => v ?? null);
+
+export const customerAdminSchema = z.object({
+  firstName: z.string().trim().min(2).max(60),
+  lastName: z.string().trim().min(2).max(60),
+  email: emailSchema,
+  phone: phoneSchema,
+  documentId: optText(30),
+  birthDate: z.union([z.literal('').transform(() => null), z.null(), isoDate]).optional().transform((v) => v ?? null),
+  segment: z.enum(keys(CUSTOMER_SEGMENTS)).default('NEW'),
+  preferences: optText(500),
+  notes: optText(2000),
+});
+
+/**
+ * Cambio de consentimiento de marketing hecho por el equipo.
+ * Dar de alta exige anotar la evidencia (p. ej. "pidió por WhatsApp el 12/01 recibir ofertas").
+ * Dar de baja nunca exige nada.
+ */
+export const consentChangeSchema = z
+  .object({ marketingConsent: z.boolean(), source: z.string().trim().max(300).optional().default('') })
+  .refine((v) => !v.marketingConsent || v.source.length >= 8, { path: ['source'], message: 'Anota cómo y cuándo el cliente dio su consentimiento.' });
+
+export const leadStatusSchema = z.object({ status: z.enum(['NEW', 'CONTACTED', 'QUALIFIED', 'DISCARDED']) });
+export const leadConvertSchema = z.object({ firstName: z.string().trim().min(2).max(60), lastName: z.string().trim().min(2).max(60), email: emailSchema, phone: phoneSchema });
+
+export const opportunityInputSchema = z
+  .object({
+    title: z.string().trim().min(3).max(150),
+    value: optMoney,
+    customerId: optId,
+    leadId: optId,
+    tourId: optId,
+    ownerId: optId,
+    expectedDate: z.union([z.literal('').transform(() => null), z.null(), isoDate]).optional().transform((v) => v ?? null),
+  });
+
+export const opportunityMoveSchema = z
+  .object({ stage: z.enum(keys(OPPORTUNITY_STAGES)), position: z.coerce.number().int().min(0).max(10_000), lostReason: optText(300) })
+  .refine((v) => v.stage !== 'LOST' || !!v.lostReason, { path: ['lostReason'], message: 'Indica por qué se perdió.' });
+
+export const interactionInputSchema = z
+  .object({
+    type: z.enum(keys(INTERACTION_TYPES)),
+    summary: z.string().trim().min(3).max(2000),
+    occurredAt: optDateTime,
+    customerId: optId,
+    leadId: optId,
+    opportunityId: optId,
+  })
+  .refine((v) => v.customerId || v.leadId || v.opportunityId, { message: 'La interacción debe estar ligada a un cliente, prospecto u oportunidad.' });
+
+export const taskInputSchema = z.object({
+  title: z.string().trim().min(3).max(150),
+  description: optText(1000),
+  dueAt: optDateTime,
+  assigneeId: optId,
+  customerId: optId,
+  opportunityId: optId,
+});
+export const taskStatusSchema = z.object({ status: z.enum(keys(TASK_STATUS)) });
+
+export const campaignInputSchema = z
+  .object({
+    name: z.string().trim().min(3).max(120),
+    type: z.enum(keys(CAMPAIGN_TYPES)),
+    channel: z.enum(['EMAIL', 'WHATSAPP']),
+    targetSegment: z.union([z.literal('').transform(() => null), z.null(), z.enum(keys(CUSTOMER_SEGMENTS))]).optional().transform((v) => v ?? null),
+    destinationId: optId,
+    message: optText(2000),
+    notes: optText(1000),
+    startsAt: z.union([z.literal('').transform(() => null), z.null(), isoDate]).optional().transform((v) => v ?? null),
+    endsAt: z.union([z.literal('').transform(() => null), z.null(), isoDate]).optional().transform((v) => v ?? null),
+  })
+  .refine((v) => !v.startsAt || !v.endsAt || v.endsAt >= v.startsAt, { path: ['endsAt'], message: 'Debe ser igual o posterior al inicio.' });
+export const campaignStatusSchema = z.object({ status: z.enum(keys(CAMPAIGN_STATUS)) });
+
+export const couponInputSchema = z
+  .object({
+    code: z.string().trim().toUpperCase().regex(/^[A-Z0-9-]{4,20}$/, 'De 4 a 20 letras, números o guiones.'),
+    type: z.enum(['PERCENT', 'FIXED']),
+    value: z.coerce.number().positive('Debe ser mayor que cero.').max(1_000_000),
+    minAmount: optMoney,
+    maxUses: z.union([z.literal('').transform(() => null), z.null(), z.coerce.number().int().min(1).max(100_000)]).optional().transform((v) => v ?? null),
+    validFrom: z.union([z.literal('').transform(() => null), z.null(), isoDate]).optional().transform((v) => v ?? null),
+    validTo: z.union([z.literal('').transform(() => null), z.null(), isoDate]).optional().transform((v) => v ?? null),
+    tourId: optId,
+  })
+  .refine((v) => v.type !== 'PERCENT' || v.value <= 100, { path: ['value'], message: 'Un porcentaje no puede pasar de 100.' });
