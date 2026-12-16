@@ -7,7 +7,7 @@ import type { TourDetail } from '../lib/types';
 import { useAsync } from '../hooks/useAsync';
 import { Seo } from '../components/layout/Seo';
 import { ButtonLink } from '../components/ui/Button';
-import { Badge, ErrorState, Rating, Skeleton, Stars, TourImage, EmptyState } from '../components/ui/misc';
+import { Badge, DemoNotice, ErrorState, Rating, Skeleton, Stars, TourImage, EmptyState } from '../components/ui/misc';
 import { formatDate, formatLongDate, formatMoney, whatsappLink } from '../lib/format';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -72,7 +72,7 @@ export function TourDetailPage() {
       <section className="container-page pt-6">
         <div className="flex flex-wrap items-center gap-2">
           <Badge>{TOUR_CATEGORIES[tour.category]}</Badge>
-          {tour.isDemo && <Badge tone="muted">Fechas de ejemplo</Badge>}
+          {tour.isDemo && <DemoNotice />}
           <Rating value={tour.rating} count={tour.reviewCount} />
         </div>
         <h1 className="mt-4 max-w-4xl text-balance text-4xl font-black leading-[0.95] sm:text-6xl">{tour.name}</h1>
@@ -81,14 +81,19 @@ export function TourDetailPage() {
           <span className="inline-flex items-center gap-1.5"><Clock className="size-5 text-brand-500" />{tour.durationLabel}</span>
           <span className="inline-flex items-center gap-1.5"><Users className="size-5 text-brand-500" />Sale desde Santo Domingo</span>
         </p>
-        <div className={`mt-8 grid gap-3 ${rest.length ? 'md:grid-cols-[2fr_1fr]' : ''}`}>
-          <TourImage src={hero?.url} alt={hero?.alt ?? tour.name} className="aspect-[16/9] max-h-[28rem] w-full rounded-[var(--radius-card)] md:aspect-[21/9]" />
-          {rest.length > 0 && (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-1">
-              {rest.slice(0, 2).map((img) => <TourImage key={img.id} src={img.url} alt={img.alt} className="aspect-[4/3] w-full rounded-[var(--radius-card)] md:aspect-auto md:h-full" />)}
-            </div>
-          )}
-        </div>
+        {rest.length >= 2 ? (
+          // Fotos por parada (vienen de los flyers del tour): se muestran a tamaño moderado porque son de baja resolución.
+          <ul className={`mt-8 grid gap-3 ${rest.length === 3 ? 'max-w-2xl grid-cols-3' : 'max-w-3xl grid-cols-2 sm:grid-cols-4'}`}>
+            {rest.map((img) => (
+              <li key={img.id} className="relative overflow-hidden rounded-[var(--radius-card)]">
+                <TourImage src={img.url} alt={img.alt} className="aspect-[3/5] w-full" />
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-2.5 pt-8 text-sm font-semibold text-white">{img.alt}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <TourImage src={hero?.url} alt={hero?.alt ?? tour.name} className="mt-8 aspect-[16/9] max-h-[28rem] w-full rounded-[var(--radius-card)] md:aspect-[21/9]" />
+        )}
       </section>
 
       <div className="container-page grid gap-12 py-12 lg:grid-cols-[1fr_24rem]">

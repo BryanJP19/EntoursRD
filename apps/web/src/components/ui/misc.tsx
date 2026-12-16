@@ -90,7 +90,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 export function DemoNotice({ className = '' }: { className?: string }) {
   return (
     <Badge tone="muted" className={className}>
-      Fechas de ejemplo
+      Datos iniciales
     </Badge>
   );
 }
