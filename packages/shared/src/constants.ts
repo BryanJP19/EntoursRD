@@ -88,6 +88,7 @@ export const PERMISSIONS = [
   'users.manage',
   'audit.read',
   'assignments.own',
+  'automations.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -187,3 +188,55 @@ export const CAMPAIGN_TYPES = {
   OTHER: 'Otra',
 } as const;
 export const MESSAGE_CHANNELS = { EMAIL: 'Correo', WHATSAPP: 'WhatsApp', INTERNAL: 'Interno' } as const;
+
+// ───────────── Automatizaciones ─────────────
+/**
+ * Automatizaciones disponibles. El código de cada una vive en apps/api/src/automations.
+ * `params` son los ajustes editables con su valor por defecto.
+ */
+export const AUTOMATIONS = {
+  trip_reminder: {
+    label: 'Recordatorio del viaje',
+    description: 'El día antes de la salida, mensaje al cliente con punto y hora de encuentro. Solo reservas confirmadas o con pago.',
+    kind: 'message',
+    defaultEnabled: true,
+    params: {},
+  },
+  payment_reminder: {
+    label: 'Recordatorio de balance pendiente',
+    description: 'Cuando falta poco para la salida y la reserva tiene balance, mensaje al cliente con lo que falta. Se repite cada pocos días, como máximo.',
+    kind: 'message',
+    defaultEnabled: true,
+    params: { daysBefore: { label: 'Días antes de la salida', default: 7, min: 1, max: 60 }, everyDays: { label: 'Repetir cada (días)', default: 3, min: 1, max: 30 } },
+  },
+  pending_booking_followup: {
+    label: 'Seguimiento de reservas sin pago',
+    description: 'Si una reserva sigue pendiente y sin ningún pago, crea un seguimiento en el CRM para que ventas contacte al cliente.',
+    kind: 'task',
+    defaultEnabled: true,
+    params: { hours: { label: 'Horas sin pago', default: 48, min: 1, max: 720 } },
+  },
+  lead_followup: {
+    label: 'Prospectos sin contactar',
+    description: 'Aviso interno a ventas cuando un prospecto del formulario lleva tiempo sin respuesta.',
+    kind: 'notification',
+    defaultEnabled: true,
+    params: { hours: { label: 'Horas sin contactar', default: 24, min: 1, max: 720 } },
+  },
+  waitlist_seats: {
+    label: 'Cupos para la lista de espera',
+    description: 'Si se liberan cupos en una salida, avisa a las personas en lista de espera que caben (en orden de llegada) y a ventas.',
+    kind: 'message',
+    defaultEnabled: true,
+    params: {},
+  },
+  segment_refresh: {
+    label: 'Actualizar segmentos de clientes',
+    description: 'Aplica la sugerencia de segmento (Frecuente con 3+ viajes, Inactivo tras 12 meses sin viajar). Apagada por defecto: el equipo decide.',
+    kind: 'data',
+    defaultEnabled: false,
+    params: {},
+  },
+} as const;
+export type AutomationKey = keyof typeof AUTOMATIONS;
+export const MESSAGE_STATUS = { NOT_CONFIGURED: 'No enviado: canal sin conectar', SKIPPED: 'Omitido', SENT: 'Enviado', FAILED: 'Falló' } as const;

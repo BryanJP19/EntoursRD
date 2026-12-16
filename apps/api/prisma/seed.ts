@@ -31,6 +31,7 @@ const TEMPLATES: Prisma.MessageTemplateCreateInput[] = [
   { key: 'payment_reminder', channel: 'WHATSAPP', body: 'Hola {{name}}, te recordamos que tu reserva {{code}} tiene un balance pendiente de {{balance}}.' },
   { key: 'trip_reminder', channel: 'WHATSAPP', body: '¡Mañana es la aventura, {{name}}! Recuerda: {{meetingPoint}} a las {{time}}.' },
   { key: 'review_request', channel: 'EMAIL', subject: '¿Cómo te fue en {{tour}}?', body: 'Hola {{name}}, gracias por viajar con EntoursRD. ¿Nos cuentas tu experiencia? {{link}}' },
+  { key: 'waitlist_available', channel: 'WHATSAPP', body: '¡Hola {{name}}! Se liberaron cupos para {{tour}} el {{date}}. Si todavía te interesa, reserva aquí: {{link}}' },
   { key: 'password_reset', channel: 'EMAIL', subject: 'Restablece tu contraseña', body: 'Hola {{name}}, usa este enlace para crear una nueva contraseña (vence en 1 hora): {{link}}' },
 ];
 

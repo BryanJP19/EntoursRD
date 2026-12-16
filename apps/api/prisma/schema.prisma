@@ -48,31 +48,33 @@ model RolePermission {
 }
 
 model User {
-  id             String               @id @default(cuid())
-  email          String               @unique
-  passwordHash   String
-  firstName      String
-  lastName       String
-  phone          String?
-  roleId         String
-  role           Role                 @relation(fields: [roleId], references: [id])
-  isActive       Boolean              @default(true)
-  lastLoginAt    DateTime?
-  failedLogins   Int                  @default(0)
-  lockedUntil    DateTime?
-  customer       Customer?
-  employee       Employee?
-  sessions       Session[]
-  resetTokens    PasswordResetToken[]
-  auditLogs      AuditLog[]
-  notifications  Notification[]
-  tasks          Task[]               @relation("TaskAssignee")
-  opportunities  SalesOpportunity[]
-  interactions   Interaction[]
-  paymentsLogged Payment[]
-  documents      Document[]
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
+  id                String               @id @default(cuid())
+  email             String               @unique
+  passwordHash      String
+  firstName         String
+  lastName          String
+  phone             String?
+  roleId            String
+  role              Role                 @relation(fields: [roleId], references: [id])
+  isActive          Boolean              @default(true)
+  lastLoginAt       DateTime?
+  failedLogins      Int                  @default(0)
+  lockedUntil       DateTime?
+  customer          Customer?
+  employee          Employee?
+  sessions          Session[]
+  resetTokens       PasswordResetToken[]
+  auditLogs         AuditLog[]
+  notifications     Notification[]
+  tasks             Task[]               @relation("TaskAssignee")
+  opportunities     SalesOpportunity[]
+  interactions      Interaction[]
+  paymentsLogged    Payment[]
+  documents         Document[]
+  notificationReads NotificationRead[]
+  messagesHandled   MessageLog[]
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
 
   @@index([roleId])
   @@map("users")
@@ -152,49 +154,49 @@ enum Currency {
 }
 
 model Destination {
-  id          String   @id @default(cuid())
-  slug        String   @unique
+  id          String     @id @default(cuid())
+  slug        String     @unique
   name        String
   region      String?
   province    String?
   description String?
   imageUrl    String?
-  latitude    Decimal? @db.Decimal(9, 6)
-  longitude   Decimal? @db.Decimal(9, 6)
-  isDemo      Boolean  @default(false)
+  latitude    Decimal?   @db.Decimal(9, 6)
+  longitude   Decimal?   @db.Decimal(9, 6)
+  isDemo      Boolean    @default(false)
   tours       Tour[]
   campaigns   Campaign[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 
   @@map("destinations")
 }
 
 model Tour {
-  id                 String         @id @default(cuid())
-  slug               String         @unique
+  id                 String             @id @default(cuid())
+  slug               String             @unique
   name               String
   summary            String
   description        String
   destinationId      String
-  destination        Destination    @relation(fields: [destinationId], references: [id])
+  destination        Destination        @relation(fields: [destinationId], references: [id])
   category           TourCategory
-  status             TourStatus     @default(DRAFT)
-  isFeatured         Boolean        @default(false)
-  durationDays       Int            @default(1)
+  status             TourStatus         @default(DRAFT)
+  isFeatured         Boolean            @default(false)
+  durationDays       Int                @default(1)
   durationLabel      String // "1 día", "2 días / 1 noche"
-  currency           Currency       @default(DOP)
-  priceAdult         Decimal        @db.Decimal(12, 2)
-  priceChild         Decimal?       @db.Decimal(12, 2)
-  priceGroup         Decimal?       @db.Decimal(12, 2) // por persona, a partir de groupMinSize
+  currency           Currency           @default(DOP)
+  priceAdult         Decimal            @db.Decimal(12, 2)
+  priceChild         Decimal?           @db.Decimal(12, 2)
+  priceGroup         Decimal?           @db.Decimal(12, 2) // por persona, a partir de groupMinSize
   groupMinSize       Int?
-  pricePrivate       Decimal?       @db.Decimal(12, 2) // tarifa mínima de tour privado
-  depositPerPerson   Decimal?       @db.Decimal(12, 2) // abono mínimo por persona; null = no admite abono
-  defaultCapacity    Int            @default(30)
+  pricePrivate       Decimal?           @db.Decimal(12, 2) // tarifa mínima de tour privado
+  depositPerPerson   Decimal?           @db.Decimal(12, 2) // abono mínimo por persona; null = no admite abono
+  defaultCapacity    Int                @default(30)
   meetingPoint       String
   departureTime      String? // "5:00 AM"
-  latitude           Decimal?       @db.Decimal(9, 6)
-  longitude          Decimal?       @db.Decimal(9, 6)
+  latitude           Decimal?           @db.Decimal(9, 6)
+  longitude          Decimal?           @db.Decimal(9, 6)
   videoUrl           String?
   highlights         String[]
   includes           String[]
@@ -205,7 +207,7 @@ model Tour {
   itinerary          Json // [{ time, title, description }]
   seoTitle           String?
   seoDescription     String?
-  isDemo             Boolean        @default(false)
+  isDemo             Boolean            @default(false)
   images             TourImage[]
   dates              TourDate[]
   addons             Addon[]
@@ -214,8 +216,8 @@ model Tour {
   coupons            Coupon[]
   favorites          Favorite[]
   opportunities      SalesOpportunity[]
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
   @@index([status, category])
   @@index([destinationId])
@@ -315,28 +317,28 @@ enum CustomerSegment {
 }
 
 model Customer {
-  id               String             @id @default(cuid())
+  id               String               @id @default(cuid())
   firstName        String
   lastName         String
-  email            String             @unique
+  email            String               @unique
   phone            String
   documentId       String?
-  birthDate        DateTime?          @db.Date
-  segment          CustomerSegment    @default(NEW)
+  birthDate        DateTime?            @db.Date
+  segment          CustomerSegment      @default(NEW)
   preferences      Json?
   notes            String?
-  marketingConsent Boolean            @default(false)
+  marketingConsent Boolean              @default(false)
   consentAt        DateTime?
   /// De dónde viene el consentimiento (reserva web, registro, formulario, o la evidencia anotada por el equipo).
   consentSource    String?
   unsubscribedAt   DateTime?
-  referralCode     String             @unique
+  referralCode     String               @unique
   referredById     String?
-  referredBy       Customer?          @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
-  referrals        Customer[]         @relation("Referrals")
-  userId           String?            @unique
-  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
-  isDemo           Boolean            @default(false)
+  referredBy       Customer?            @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals        Customer[]           @relation("Referrals")
+  userId           String?              @unique
+  user             User?                @relation(fields: [userId], references: [id], onDelete: SetNull)
+  isDemo           Boolean              @default(false)
   bookings         Booking[]
   reviews          Review[]
   loyalty          LoyaltyTransaction[]
@@ -344,8 +346,9 @@ model Customer {
   interactions     Interaction[]
   opportunities    SalesOpportunity[]
   tasks            Task[]
-  createdAt        DateTime           @default(now())
-  updatedAt        DateTime           @updatedAt
+  messages         MessageLog[]
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
 
   @@index([segment])
   @@index([lastName, firstName])
@@ -424,6 +427,7 @@ model Booking {
   payments           Payment[]
   review             Review?
   loyalty            LoyaltyTransaction[]
+  messages           MessageLog[]
   createdAt          DateTime             @default(now())
   updatedAt          DateTime             @updatedAt
 
@@ -503,21 +507,21 @@ enum PaymentStatus {
 
 /// Cobro (completo o abono). Solo los COMPLETED cuentan como dinero recibido.
 model Payment {
-  id            String        @id @default(cuid())
-  bookingId     String
-  booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
-  amount        Decimal       @db.Decimal(12, 2)
-  currency      Currency      @default(DOP)
-  method        PaymentMethod
-  status        PaymentStatus @default(COMPLETED)
-  reference     String?
-  gatewayTxId   String?       @unique
-  notes         String?
-  receivedAt    DateTime      @default(now())
-  recordedById  String?
-  recordedBy    User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
-  receiptDocId  String?
-  createdAt     DateTime      @default(now())
+  id           String        @id @default(cuid())
+  bookingId    String
+  booking      Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  amount       Decimal       @db.Decimal(12, 2)
+  currency     Currency      @default(DOP)
+  method       PaymentMethod
+  status       PaymentStatus @default(COMPLETED)
+  reference    String?
+  gatewayTxId  String?       @unique
+  notes        String?
+  receivedAt   DateTime      @default(now())
+  recordedById String?
+  recordedBy   User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  receiptDocId String?
+  createdAt    DateTime      @default(now())
 
   @@index([bookingId])
   @@index([receivedAt, status])
@@ -967,21 +971,21 @@ enum CampaignStatus {
 }
 
 model Campaign {
-  id            String          @id @default(cuid())
+  id            String           @id @default(cuid())
   name          String
   type          String // temporada, destino, clientes frecuentes...
   targetSegment CustomerSegment?
-  channel       MessageChannel  @default(EMAIL)
+  channel       MessageChannel   @default(EMAIL)
   message       String?
   notes         String?
   destinationId String?
-  destination   Destination?    @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  destination   Destination?     @relation(fields: [destinationId], references: [id], onDelete: SetNull)
   startsAt      DateTime?
   endsAt        DateTime?
-  status        CampaignStatus  @default(DRAFT)
+  status        CampaignStatus   @default(DRAFT)
   coupons       Coupon[]
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
   @@map("campaigns")
 }
@@ -1006,18 +1010,102 @@ model MessageTemplate {
 
 /// Notificación interna para el equipo (o para un cliente con usuario).
 model Notification {
-  id        String    @id @default(cuid())
+  id        String             @id @default(cuid())
   userId    String?
-  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User?              @relation(fields: [userId], references: [id], onDelete: Cascade)
   roleKey   String? // si no tiene userId, va dirigida a un rol
   type      String // booking.created, customer.created, payment.recorded...
   title     String
   body      String
   link      String?
-  readAt    DateTime?
-  createdAt DateTime  @default(now())
+  readAt    DateTime? // solo para notificaciones personales (userId)
+  reads     NotificationRead[]
+  createdAt DateTime           @default(now())
 
   @@index([userId, readAt])
   @@index([roleKey, createdAt])
   @@map("notifications")
+}
+
+/// Lectura de una notificación dirigida a un rol: cada persona la marca por separado.
+model NotificationRead {
+  notificationId String
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readAt         DateTime     @default(now())
+
+  @@id([notificationId, userId])
+  @@index([userId])
+  @@map("notification_reads")
+}
+
+// ───────────────────────── Automatizaciones ─────────────────────────
+
+enum MessageStatus {
+  NOT_CONFIGURED // canal sin conectar: no se envió (queda el texto para enviarlo a mano)
+  SKIPPED // no se envía por reglas (sin consentimiento, sin dato de contacto…)
+  SENT
+  FAILED
+}
+
+/// Registro de cada mensaje que el sistema quiso enviar. Nunca simula un envío.
+model MessageLog {
+  id          String         @id @default(cuid())
+  channel     MessageChannel
+  templateKey String
+  to          String
+  body        String? // null en mensajes con datos sensibles (p. ej. enlaces de contraseña)
+  status      MessageStatus
+  reason      String?
+  marketing   Boolean        @default(false)
+  dedupeKey   String?        @unique
+  customerId  String?
+  customer    Customer?      @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  bookingId   String?
+  booking     Booking?       @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  ruleKey     String?
+  handledAt   DateTime? // el equipo lo envió a mano
+  handledById String?
+  handledBy   User?          @relation(fields: [handledById], references: [id], onDelete: SetNull)
+  createdAt   DateTime       @default(now())
+
+  @@index([status, createdAt])
+  @@index([bookingId])
+  @@map("message_logs")
+}
+
+/// Configuración de cada automatización (el código define qué hace; aquí se activa y se ajusta).
+model AutomationRule {
+  key       String    @id
+  enabled   Boolean   @default(true)
+  params    Json?
+  lastRunAt DateTime?
+  updatedAt DateTime  @updatedAt
+
+  @@map("automation_rules")
+}
+
+/// Historial de ejecuciones del programador.
+model AutomationRun {
+  id         String    @id @default(cuid())
+  trigger    String // schedule | manual
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  summary    Json?
+  error      String?
+  userId     String?
+
+  @@index([startedAt])
+  @@map("automation_runs")
+}
+
+/// Marca de "ya se hizo" para acciones automáticas que no son mensajes (tareas, avisos internos).
+model AutomationMark {
+  key       String   @id
+  ruleKey   String
+  createdAt DateTime @default(now())
+
+  @@index([ruleKey, createdAt])
+  @@map("automation_marks")
 }

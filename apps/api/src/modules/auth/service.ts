@@ -139,6 +139,7 @@ export async function forgotPassword(req: Request, email: string) {
     to: user.email,
     templateKey: 'password_reset',
     variables: { name: user.firstName, link: `${config.PUBLIC_SITE_URL}/restablecer?token=${token}` },
+    sensitive: true,
   });
   return config.isTest ? token : undefined;
 }
