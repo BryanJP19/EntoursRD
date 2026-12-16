@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* Modo oscuro por clase: solo el panel interno lo activa (ver AdminLayout). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ─── Sistema de diseño EntoursRD ─── */
 @theme {
   --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;

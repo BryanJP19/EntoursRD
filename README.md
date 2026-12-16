@@ -8,7 +8,7 @@
 | Web pública (inicio, catálogo, ficha de tour, destinos, nosotros, galería, contacto) | ✅ Fase 3 |
 | Motor de reservas (8 pasos, capacidad, lista de espera, cupones, abonos) | ✅ Fase 4 |
 | API, base de datos, autenticación, roles y permisos, auditoría | ✅ Fase 5 (base) |
-| Panel `/admin` (ERP: dashboard, tours, finanzas, proveedores, transporte, personal) | ⏳ Fase 6 |
+| Panel `/admin` (ERP: resumen, reservas, tours y rentabilidad, operación y asistencia, finanzas, proveedores, vehículos, personal, documentos, usuarios, bitácora) | ✅ Fase 6 |
 | CRM (pipeline Kanban, seguimiento, campañas) | ⏳ Fase 7 (tablas y captura de prospectos listas) |
 | Automatizaciones (WhatsApp, correo, recordatorios) | ⏳ Fase 8 (interfaces preparadas, sin conectar) |
 | Reportes y exportaciones | ⏳ Fase 9 |
@@ -47,10 +47,37 @@ Cambia esa contraseña antes de usar el sistema en serio.
 
 ### Datos de demostración
 
-Con `SEED_DEMO_DATA=true` se cargan los 8 tours de enero publicados en Instagram (precios e
-inclusiones reales). **Las fechas, cupos, tarifas grupales/privadas, abonos y estructuras de costo
-son de ejemplo** y están marcados con `isDemo = true`; la web muestra la etiqueta "Fechas de ejemplo".
-No se crean clientes ni opiniones ficticias.
+Con `SEED_DEMO_DATA=true` se cargan los 8 tours de enero publicados en Instagram: precios, fechas,
+paradas, inclusiones y fotos salen de los flyers. **Los cupos (30), las tarifas grupales/privadas,
+los abonos, la política de cancelación y las estructuras de costo son supuestos** y los tours quedan
+marcados con `isDemo = true`; la web y el panel muestran la etiqueta "Datos iniciales".
+No se crean clientes, reservas ni opiniones ficticias.
+
+### Panel interno (`/admin`)
+
+Entra en `http://localhost:5173/admin` con el usuario administrador del seed. Desde **Usuarios** se
+crean las cuentas del equipo con su rol; cada rol ve solo sus módulos:
+
+| Rol | Módulos |
+| --- | --- |
+| Administrador | Todo, incluida la gestión de usuarios y la bitácora |
+| Gerente | Todo menos la gestión de usuarios |
+| Ventas | Resumen (sin cifras de costos), reservas, tours (sin costos) |
+| Operaciones | Resumen, reservas, tours, operación, vehículos, personal, documentos |
+| Contabilidad | Resumen completo, reservas y pagos, tours con rentabilidad, finanzas, proveedores, documentos |
+
+Reglas financieras del panel:
+
+- **Ventas brutas** = valor de las reservas no canceladas creadas en el periodo. No es dinero recibido.
+- **Cobrado** = solo pagos confirmados. Una reserva pendiente es una cuenta por cobrar.
+- **Resultado de caja** = cobros + otros ingresos − gastos. **Beneficio estimado** = ingreso esperado
+  de las salidas del periodo − costos planificados del tour.
+- Pagar una factura de proveedor crea automáticamente el gasto correspondiente (no se registra dos veces).
+- Gastos, ingresos y facturas no se borran: se **anulan** con motivo, que queda en la bitácora.
+- El módulo es un control de gestión interno: no emite comprobantes fiscales ni declara cumplimiento con la DGII.
+
+Los documentos se guardan en `UPLOAD_DIR` (fuera de la carpeta pública) y solo se descargan con sesión.
+Se aceptan PDF, JPG, PNG y WEBP; el tipo se comprueba por el contenido del archivo, no por la extensión.
 
 ## Pruebas
 
@@ -63,7 +90,10 @@ npm run build
 Las pruebas de la API usan `TEST_DATABASE_URL` (por defecto `entours_test`), aplican las migraciones
 y vacían las tablas entre pruebas. Cubren, entre otros: sobreventa con reservas concurrentes,
 reservas duplicadas, idempotencia, cupones, abonos → pagado, cancelación y reprogramación con
-liberación de cupos, permisos por rol, rotación de sesiones y recuperación de contraseña.
+liberación de cupos, permisos por rol, rotación de sesiones y recuperación de contraseña; y en el
+ERP: visibilidad de costos por rol, publicación de tours, rentabilidad y punto de equilibrio, ventas
+brutas vs. cobros, anulación de gastos, cuentas por pagar con pagos parciales, asignación de
+vehículos sin choques, asistencia, subida segura de documentos y gestión de usuarios.
 
 ## Variables de entorno
 

@@ -9,6 +9,6 @@ export function formatMoney(amount: number | string, currency: Currency = 'DOP')
   const formatted = new Intl.NumberFormat('es-DO', {
     minimumFractionDigits: value % 1 === 0 ? 0 : 2,
     maximumFractionDigits: 2,
-  }).format(value);
-  return `${currency === 'DOP' ? 'RD$' : 'US$'}${formatted}`;
+  }).format(Math.abs(value));
+  return `${value < 0 ? '-' : ''}${currency === 'DOP' ? 'RD$' : 'US$'}${formatted}`;
 }

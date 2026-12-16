@@ -14,11 +14,17 @@ adminBookingsRouter.get('/', requirePermission('bookings.read'), async (req, res
     .object({
       status: z.enum(Object.keys(BOOKING_STATUS) as [string, ...string[]]).optional(),
       tourDateId: z.string().optional(),
+      q: z.string().trim().max(100).optional(),
       page: z.coerce.number().int().min(1).default(1),
       pageSize: z.coerce.number().int().min(1).max(100).default(25),
     })
     .parse(req.query);
-  const where = { ...(q.status ? { status: q.status as never } : {}), ...(q.tourDateId ? { tourDateId: q.tourDateId } : {}) };
+  const ci = { contains: q.q ?? '', mode: 'insensitive' as const };
+  const where = {
+    ...(q.status ? { status: q.status as never } : {}),
+    ...(q.tourDateId ? { tourDateId: q.tourDateId } : {}),
+    ...(q.q ? { OR: [{ code: { contains: q.q.toUpperCase() } }, { customer: { OR: [{ firstName: ci }, { lastName: ci }, { email: ci }, { phone: ci }] } }] } : {}),
+  };
   const [total, items] = await Promise.all([
     prisma.booking.count({ where }),
     prisma.booking.findMany({

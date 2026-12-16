@@ -36,3 +36,11 @@ describe('calculateProfitability', () => {
     expect(r.realProfit).toBe(0);
   });
 });
+
+import { formatMoney } from './money';
+describe('formatMoney', () => {
+  it('muestra el signo antes de la moneda', () => {
+    expect(formatMoney(-1000)).toBe('-RD$1,000');
+    expect(formatMoney(2500.5)).toBe('RD$2,500.50');
+  });
+});

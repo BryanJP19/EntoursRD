@@ -35,7 +35,7 @@ usersRouter.post('/', async (req, res) => {
     data: { email: input.email, firstName: input.firstName, lastName: input.lastName, passwordHash: await hashPassword(input.password), roleId: role.id },
     select: userSelect,
   });
-  await audit(req, { action: 'create', entity: 'user', entityId: user.id, after: { email: user.email, role: input.role } });
+  await audit(req, { action: 'create', entity: 'User', entityId: user.id, after: { email: user.email, role: input.role } });
   res.status(201).json({ item: serialize(user) });
 });
 
@@ -58,7 +58,7 @@ usersRouter.patch('/:id', async (req, res) => {
     if (roleId || input.isActive === false) await tx.session.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
     return u;
   });
-  await audit(req, { action: 'update', entity: 'user', entityId: id, before: { role: before.role.key, isActive: before.isActive }, after: input });
+  await audit(req, { action: 'update', entity: 'User', entityId: id, before: { role: before.role.key, isActive: before.isActive }, after: input });
   res.json({ item: serialize(user) });
 });
 

@@ -10,8 +10,8 @@ const base =
 const variants: Record<Variant, string> = {
   primary: 'bg-brand-500 text-white hover:bg-brand-600 shadow-[0_8px_20px_-8px_rgb(242_140_24/0.7)] hover:shadow-[0_10px_24px_-8px_rgb(217_107_11/0.75)]',
   dark: 'bg-ink text-white hover:bg-neutral-800',
-  outline: 'border-2 border-ink/15 text-ink hover:border-brand-500 hover:text-brand-600 bg-white',
-  ghost: 'text-ink hover:bg-ink/5',
+  outline: 'border-2 border-ink/15 text-ink hover:border-brand-500 hover:text-brand-600 bg-white dark:bg-transparent dark:text-white dark:border-white/20',
+  ghost: 'text-ink hover:bg-ink/5 dark:text-white dark:hover:bg-white/10',
   light: 'bg-white/95 text-ink hover:bg-white backdrop-blur',
 };
 const sizes: Record<Size, string> = {

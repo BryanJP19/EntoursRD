@@ -19,6 +19,7 @@ import { financeRouter } from './modules/admin/finance';
 import { employeesRouter, operationsRouter, suppliersRouter, vehiclesRouter } from './modules/admin/operations';
 import { documentsRouter } from './modules/admin/documents';
 import { auditRouter, usersRouter } from './modules/admin/users';
+import { searchRouter } from './modules/admin/search';
 import { seoRouter } from './modules/seo/routes';
 import { PAYMENT_METHODS } from '@entours/shared';
 import { onlineMethodAvailable } from './integrations/payments';
@@ -69,6 +70,7 @@ export function createApp() {
   admin.use('/documents', documentsRouter);
   admin.use('/users', usersRouter);
   admin.use('/audit', auditRouter);
+  admin.use('/search', searchRouter);
   app.use('/api/admin', admin);
 
   app.use(notFoundHandler);
