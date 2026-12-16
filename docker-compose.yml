@@ -1,0 +1,47 @@
+# Entorno completo (base de datos + API) para un servidor propio (VPS) o para probar en local.
+# Uso: cp apps/api/.env.example .env.production  (y completa los valores), luego
+#   docker compose --env-file .env.production up -d --build
+#   docker compose exec api npm run db:seed:prod      # solo la primera vez
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-entours}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-entours}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-entours}']
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-entours}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-entours}?schema=public
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:?Define PUBLIC_SITE_URL}
+      CORS_ORIGINS: ${CORS_ORIGINS:?Define CORS_ORIGINS}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?Define JWT_ACCESS_SECRET}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+      AUTOMATIONS_ENABLED: ${AUTOMATIONS_ENABLED:-true}
+      AUTOMATIONS_INTERVAL_MIN: ${AUTOMATIONS_INTERVAL_MIN:-15}
+      MAIL_FROM: ${MAIL_FROM:-}
+    ports:
+      - '127.0.0.1:4000:4000'   # detrás de un proxy con HTTPS (Caddy, Nginx); no se expone directo
+    volumes:
+      - uploads:/data/uploads
+
+volumes:
+  pgdata:
+  uploads:

@@ -32,6 +32,19 @@ if (parsed.data.NODE_ENV === 'production' && parsed.data.JWT_ACCESS_SECRET.start
   throw new Error('JWT_ACCESS_SECRET usa el valor de ejemplo. Genera uno real antes de ir a producción.');
 }
 
+if (parsed.data.NODE_ENV === 'production') {
+  const local = (u: string) => /localhost|127\.0\.0\.1/.test(u);
+  if (local(parsed.data.PUBLIC_SITE_URL) || !parsed.data.PUBLIC_SITE_URL.startsWith('https://')) {
+    throw new Error('PUBLIC_SITE_URL debe ser la dirección pública https:// del sitio en producción.');
+  }
+  if (parsed.data.CORS_ORIGINS.split(',').some((o) => local(o))) {
+    throw new Error('CORS_ORIGINS no puede incluir localhost en producción.');
+  }
+  if (parsed.data.JWT_ACCESS_SECRET.length < 32) {
+    throw new Error('JWT_ACCESS_SECRET debe tener al menos 32 caracteres en producción (openssl rand -hex 48).');
+  }
+}
+
 export const config = {
   ...parsed.data,
   corsOrigins: parsed.data.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),

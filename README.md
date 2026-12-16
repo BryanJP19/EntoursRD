@@ -12,10 +12,12 @@
 | CRM (clientes, embudo Kanban, prospectos, seguimientos, campañas con consentimiento y cupones) | ✅ Fase 7 |
 | Automatizaciones (recordatorios, seguimientos, lista de espera, avisos internos, registro de mensajes) | ✅ Fase 8 (correo y WhatsApp sin conectar: los mensajes quedan redactados para envío manual) |
 | Reportes y exportaciones (ventas, cobros, rentabilidad por salida y por tour, clientes, gastos; CSV) | ✅ Fase 9 |
+| Despliegue: imagen Docker de la API, configuración de Netlify, CI, respaldos y lista de verificación | ✅ Fase 10 (guía lista; falta elegir hosting) |
 | Portal del cliente `/mi-cuenta` y fidelización | ⏳ (API de registro/login lista) |
 
 La arquitectura, el modelo de datos y las decisiones de seguridad están en
-[`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
+[`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md). Cómo publicarla en producción, en
+[`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md).
 
 ## Estructura
 
@@ -155,7 +157,8 @@ permisos de finanzas, CSV con fila TOTAL y validación del periodo.
 ## Variables de entorno
 
 Documentadas en [`apps/api/.env.example`](apps/api/.env.example). En el frontend solo existe
-`VITE_API_URL` (opcional; por defecto usa la misma URL con el proxy `/api`).
+`VITE_API_URL` (opcional; por defecto usa la misma URL con el proxy `/api`). En producción conviene
+dejarlo vacío y servir la API bajo el mismo dominio (ver [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md)).
 
 ## Integraciones
 

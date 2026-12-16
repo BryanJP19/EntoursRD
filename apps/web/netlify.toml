@@ -1,0 +1,33 @@
+# Configuración de Netlify para la web nueva (React). Solo se usa cuando en Netlify
+# "Package directory" = apps/web (ver docs/DESPLIEGUE.md). Mientras tanto el sitio actual no cambia.
+[build]
+  command = "npm run build -w @entours/shared && npm run build -w @entours/web"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# La API vive en otro servidor. Netlify reenvía /api y /sitemap.xml a ese servidor para que el
+# navegador vea un solo dominio (la cookie de sesión es SameSite=Strict y no viaja entre dominios).
+# Antes de activar: reemplaza API_HOST por la dirección real de la API (p. ej. api.entoursrd.com).
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://API_HOST/api/:splat"
+#   status = 200
+#   force = true
+# [[redirects]]
+#   from = "/sitemap.xml"
+#   to = "https://API_HOST/sitemap.xml"
+#   status = 200
+#   force = true
+
+# Rutas de la aplicación (React Router): cualquier otra ruta sirve index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

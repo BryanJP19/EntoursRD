@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
 import { config } from './config';
+import { prisma } from './db';
 import { logger } from './lib/logger';
 import { errorHandler, notFoundHandler } from './lib/errors';
 import { apiLimiter } from './middleware/rateLimit';
@@ -47,7 +48,15 @@ export function createApp() {
     );
   }
 
-  app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  // Para el monitoreo del hosting: 503 si la base de datos no responde.
+  app.get('/api/health', async (_req, res) => {
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      res.json({ ok: true });
+    } catch {
+      res.status(503).json({ ok: false, error: { code: 'DB_UNAVAILABLE', message: 'Base de datos no disponible' } });
+    }
+  });
   app.use(seoRouter);
 
   app.use('/api', apiLimiter);
