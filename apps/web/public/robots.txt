@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /mi-cuenta
+Disallow: /reservar/
+Disallow: /reserva/
+
+Sitemap: /sitemap.xml

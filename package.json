@@ -1,0 +1,32 @@
+{
+  "name": "entoursrd",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Plataforma EntoursRD: web pública, motor de reservas, CRM y ERP",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @entours/api & npm run dev -w @entours/web",
+    "build": "npm run build -w @entours/shared && npm run build -w @entours/api && npm run build -w @entours/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:migrate": "npm run db:migrate -w @entours/api",
+    "db:seed": "npm run db:seed -w @entours/api"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12",
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "esbuild@0.27.7": true,
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true
+  }
+}

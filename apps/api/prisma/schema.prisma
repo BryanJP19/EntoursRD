@@ -1,0 +1,1016 @@
+// Esquema de base de datos de EntoursRD.
+// Convenciones:
+// - Dinero en Decimal(12,2). Nunca Float.
+// - Tablas en snake_case plural (@@map), modelos en PascalCase singular.
+// - `isDemo` marca datos de demostración para separarlos de los productivos.
+// - Los registros financieros no se borran: se anulan (status) para preservar la integridad contable.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────── Seguridad y usuarios ─────────────────────────
+
+model Role {
+  id          String           @id @default(cuid())
+  key         String           @unique // ADMIN, MANAGER, SALES, OPERATIONS, ACCOUNTING, GUIDE, CUSTOMER
+  name        String
+  description String?
+  permissions RolePermission[]
+  users       User[]
+  createdAt   DateTime         @default(now())
+
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(cuid())
+  key         String           @unique // p. ej. bookings.write
+  description String?
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id             String               @id @default(cuid())
+  email          String               @unique
+  passwordHash   String
+  firstName      String
+  lastName       String
+  phone          String?
+  roleId         String
+  role           Role                 @relation(fields: [roleId], references: [id])
+  isActive       Boolean              @default(true)
+  lastLoginAt    DateTime?
+  failedLogins   Int                  @default(0)
+  lockedUntil    DateTime?
+  customer       Customer?
+  employee       Employee?
+  sessions       Session[]
+  resetTokens    PasswordResetToken[]
+  auditLogs      AuditLog[]
+  notifications  Notification[]
+  tasks          Task[]               @relation("TaskAssignee")
+  opportunities  SalesOpportunity[]
+  interactions   Interaction[]
+  paymentsLogged Payment[]
+  documents      Document[]
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+
+  @@index([roleId])
+  @@map("users")
+}
+
+/// Sesión de refresh token. Se guarda solo el hash del token. Sirve también como registro de sesiones.
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  userAgent  String?
+  ip         String?
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  replacedBy String?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String // create, update, delete, login, payment.record, booking.cancel...
+  entity    String
+  entityId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+// ───────────────────────── Catálogo de tours ─────────────────────────
+
+enum TourCategory {
+  BEACH
+  MOUNTAIN
+  RIVER
+  CAMPING
+  ADVENTURE
+  FAMILY
+  EVENT
+  SOCIAL
+}
+
+enum TourStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum Currency {
+  DOP
+  USD
+}
+
+model Destination {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  region      String?
+  province    String?
+  description String?
+  imageUrl    String?
+  latitude    Decimal? @db.Decimal(9, 6)
+  longitude   Decimal? @db.Decimal(9, 6)
+  isDemo      Boolean  @default(false)
+  tours       Tour[]
+  campaigns   Campaign[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("destinations")
+}
+
+model Tour {
+  id                 String         @id @default(cuid())
+  slug               String         @unique
+  name               String
+  summary            String
+  description        String
+  destinationId      String
+  destination        Destination    @relation(fields: [destinationId], references: [id])
+  category           TourCategory
+  status             TourStatus     @default(DRAFT)
+  isFeatured         Boolean        @default(false)
+  durationDays       Int            @default(1)
+  durationLabel      String // "1 día", "2 días / 1 noche"
+  currency           Currency       @default(DOP)
+  priceAdult         Decimal        @db.Decimal(12, 2)
+  priceChild         Decimal?       @db.Decimal(12, 2)
+  priceGroup         Decimal?       @db.Decimal(12, 2) // por persona, a partir de groupMinSize
+  groupMinSize       Int?
+  pricePrivate       Decimal?       @db.Decimal(12, 2) // tarifa mínima de tour privado
+  depositPerPerson   Decimal?       @db.Decimal(12, 2) // abono mínimo por persona; null = no admite abono
+  defaultCapacity    Int            @default(30)
+  meetingPoint       String
+  departureTime      String? // "5:00 AM"
+  latitude           Decimal?       @db.Decimal(9, 6)
+  longitude          Decimal?       @db.Decimal(9, 6)
+  videoUrl           String?
+  highlights         String[]
+  includes           String[]
+  excludes           String[]
+  recommendations    String[]
+  whatToBring        String[]
+  cancellationPolicy String
+  itinerary          Json // [{ time, title, description }]
+  seoTitle           String?
+  seoDescription     String?
+  isDemo             Boolean        @default(false)
+  images             TourImage[]
+  dates              TourDate[]
+  addons             Addon[]
+  costItems          TourCostItem[]
+  reviews            Review[]
+  coupons            Coupon[]
+  favorites          Favorite[]
+  opportunities      SalesOpportunity[]
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@index([status, category])
+  @@index([destinationId])
+  @@map("tours")
+}
+
+model TourImage {
+  id        String   @id @default(cuid())
+  tourId    String
+  tour      Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([tourId, sortOrder])
+  @@map("tour_images")
+}
+
+enum TourDateStatus {
+  OPEN
+  CLOSED
+  CANCELLED
+  COMPLETED
+}
+
+/// Salida concreta de un tour. `seatsBooked` se actualiza siempre dentro de una transacción con bloqueo de fila.
+model TourDate {
+  id            String           @id @default(cuid())
+  tourId        String
+  tour          Tour             @relation(fields: [tourId], references: [id], onDelete: Restrict)
+  startDate     DateTime         @db.Date
+  endDate       DateTime         @db.Date
+  departureTime String?
+  capacity      Int
+  seatsBooked   Int              @default(0)
+  priceOverride Decimal?         @db.Decimal(12, 2)
+  status        TourDateStatus   @default(OPEN)
+  notes         String?
+  bookings      Booking[]
+  waitlist      WaitlistEntry[]
+  assignments   TourAssignment[]
+  expenses      Expense[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  @@unique([tourId, startDate])
+  @@index([startDate, status])
+  @@map("tour_dates")
+}
+
+/// Servicio adicional vendible en el paso 5 de la reserva.
+model Addon {
+  id          String         @id @default(cuid())
+  tourId      String?
+  tour        Tour?          @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  price       Decimal        @db.Decimal(12, 2)
+  perPerson   Boolean        @default(true)
+  isActive    Boolean        @default(true)
+  bookings    BookingAddon[]
+  createdAt   DateTime       @default(now())
+
+  @@index([tourId])
+  @@map("addons")
+}
+
+enum CostBasis {
+  PER_TRIP
+  PER_PERSON
+}
+
+/// Estructura de costos estimada de un tour (transporte, comida, guía, entradas...).
+model TourCostItem {
+  id          String    @id @default(cuid())
+  tourId      String
+  tour        Tour      @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  category    String
+  description String?
+  amount      Decimal   @db.Decimal(12, 2)
+  basis       CostBasis @default(PER_TRIP)
+  createdAt   DateTime  @default(now())
+
+  @@index([tourId])
+  @@map("tour_cost_items")
+}
+
+// ───────────────────────── Clientes y reservas ─────────────────────────
+
+enum CustomerSegment {
+  NEW
+  FREQUENT
+  VIP
+  INACTIVE
+  POTENTIAL
+}
+
+model Customer {
+  id               String             @id @default(cuid())
+  firstName        String
+  lastName         String
+  email            String             @unique
+  phone            String
+  documentId       String?
+  birthDate        DateTime?          @db.Date
+  segment          CustomerSegment    @default(NEW)
+  preferences      Json?
+  notes            String?
+  marketingConsent Boolean            @default(false)
+  consentAt        DateTime?
+  unsubscribedAt   DateTime?
+  referralCode     String             @unique
+  referredById     String?
+  referredBy       Customer?          @relation("Referrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals        Customer[]         @relation("Referrals")
+  userId           String?            @unique
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  isDemo           Boolean            @default(false)
+  bookings         Booking[]
+  reviews          Review[]
+  loyalty          LoyaltyTransaction[]
+  favorites        Favorite[]
+  interactions     Interaction[]
+  opportunities    SalesOpportunity[]
+  tasks            Task[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([segment])
+  @@index([lastName, firstName])
+  @@map("customers")
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+  COMPLETED
+}
+
+enum BookingType {
+  INDIVIDUAL
+  GROUP
+  PRIVATE
+  CORPORATE
+}
+
+enum PaymentPlan {
+  FULL
+  DEPOSIT
+}
+
+enum PaymentMethod {
+  TRANSFER
+  CASH
+  CARD_AZUL
+  CARD_CARDNET
+  OTHER
+}
+
+enum BookingSource {
+  WEB
+  ADMIN
+  WHATSAPP
+  INSTAGRAM
+  OTHER
+}
+
+model Booking {
+  id                 String               @id @default(cuid())
+  code               String               @unique // ENT-XXXXXX
+  customerId         String
+  customer           Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  tourDateId         String
+  tourDate           TourDate             @relation(fields: [tourDateId], references: [id], onDelete: Restrict)
+  type               BookingType          @default(INDIVIDUAL)
+  status             BookingStatus        @default(PENDING)
+  source             BookingSource        @default(WEB)
+  adults             Int
+  children           Int                  @default(0)
+  seatsReserved      Int // cupos que ocupa en la salida (un tour privado bloquea la salida completa)
+  companyName        String?
+  currency           Currency             @default(DOP)
+  subtotal           Decimal              @db.Decimal(12, 2)
+  addonsTotal        Decimal              @default(0) @db.Decimal(12, 2)
+  discount           Decimal              @default(0) @db.Decimal(12, 2)
+  total              Decimal              @db.Decimal(12, 2)
+  amountPaid         Decimal              @default(0) @db.Decimal(12, 2) // solo pagos COMPLETED
+  paymentPlan        PaymentPlan          @default(FULL)
+  paymentMethod      PaymentMethod
+  couponId           String?
+  coupon             Coupon?              @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  notes              String?
+  internalNotes      String?
+  idempotencyKey     String               @unique
+  cancelledAt        DateTime?
+  cancellationReason String?
+  rescheduledFromId  String?
+  participants       BookingParticipant[]
+  addons             BookingAddon[]
+  payments           Payment[]
+  review             Review?
+  loyalty            LoyaltyTransaction[]
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime             @updatedAt
+
+  @@index([customerId])
+  @@index([tourDateId, status])
+  @@index([status, createdAt])
+  @@map("bookings")
+}
+
+enum AttendanceStatus {
+  PENDING
+  PRESENT
+  ABSENT
+}
+
+model BookingParticipant {
+  id               String           @id @default(cuid())
+  bookingId        String
+  booking          Booking          @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fullName         String
+  type             String // ADULT | CHILD
+  documentId       String?
+  emergencyContact String? // proporcionado voluntariamente
+  emergencyPhone   String?
+  seatNumber       Int?
+  attendance       AttendanceStatus @default(PENDING)
+  paidAmount       Decimal          @default(0) @db.Decimal(12, 2) // pagos individuales en grupos
+  createdAt        DateTime         @default(now())
+
+  @@index([bookingId])
+  @@map("booking_participants")
+}
+
+model BookingAddon {
+  id        String  @id @default(cuid())
+  bookingId String
+  booking   Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  addonId   String
+  addon     Addon   @relation(fields: [addonId], references: [id], onDelete: Restrict)
+  quantity  Int
+  unitPrice Decimal @db.Decimal(12, 2)
+  total     Decimal @db.Decimal(12, 2)
+
+  @@index([bookingId])
+  @@map("booking_addons")
+}
+
+enum WaitlistStatus {
+  WAITING
+  NOTIFIED
+  CONVERTED
+  EXPIRED
+}
+
+model WaitlistEntry {
+  id           String         @id @default(cuid())
+  tourDateId   String
+  tourDate     TourDate       @relation(fields: [tourDateId], references: [id], onDelete: Cascade)
+  fullName     String
+  email        String
+  phone        String
+  participants Int
+  status       WaitlistStatus @default(WAITING)
+  createdAt    DateTime       @default(now())
+
+  @@unique([tourDateId, email])
+  @@map("waitlist_entries")
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+  VOIDED
+}
+
+/// Cobro (completo o abono). Solo los COMPLETED cuentan como dinero recibido.
+model Payment {
+  id            String        @id @default(cuid())
+  bookingId     String
+  booking       Booking       @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  amount        Decimal       @db.Decimal(12, 2)
+  currency      Currency      @default(DOP)
+  method        PaymentMethod
+  status        PaymentStatus @default(COMPLETED)
+  reference     String?
+  gatewayTxId   String?       @unique
+  notes         String?
+  receivedAt    DateTime      @default(now())
+  recordedById  String?
+  recordedBy    User?         @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  receiptDocId  String?
+  createdAt     DateTime      @default(now())
+
+  @@index([bookingId])
+  @@index([receivedAt, status])
+  @@map("payments")
+}
+
+enum CouponType {
+  PERCENT
+  FIXED
+}
+
+model Coupon {
+  id         String     @id @default(cuid())
+  code       String     @unique
+  type       CouponType
+  value      Decimal    @db.Decimal(12, 2)
+  minAmount  Decimal?   @db.Decimal(12, 2)
+  maxUses    Int?
+  usedCount  Int        @default(0)
+  validFrom  DateTime?
+  validTo    DateTime?
+  isActive   Boolean    @default(true)
+  tourId     String?
+  tour       Tour?      @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  campaignId String?
+  campaign   Campaign?  @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  bookings   Booking[]
+  createdAt  DateTime   @default(now())
+
+  @@map("coupons")
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Review {
+  id         String       @id @default(cuid())
+  tourId     String
+  tour       Tour         @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  customerId String?
+  customer   Customer?    @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  bookingId  String?      @unique
+  booking    Booking?     @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  authorName String
+  rating     Int // 1..5, restringido por CHECK en la migración
+  comment    String
+  status     ReviewStatus @default(PENDING)
+  isDemo     Boolean      @default(false)
+  createdAt  DateTime     @default(now())
+
+  @@index([tourId, status])
+  @@map("reviews")
+}
+
+model LoyaltyTransaction {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  bookingId  String?
+  booking    Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  points     Int // positivo = acumula, negativo = canje
+  reason     String
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+  @@map("loyalty_transactions")
+}
+
+model Favorite {
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tourId     String
+  tour       Tour     @relation(fields: [tourId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@id([customerId, tourId])
+  @@map("favorites")
+}
+
+// ───────────────────────── Finanzas ─────────────────────────
+
+model ExpenseCategory {
+  id       String    @id @default(cuid())
+  key      String    @unique
+  name     String
+  expenses Expense[]
+
+  @@map("expense_categories")
+}
+
+enum ExpenseStatus {
+  ACTIVE
+  VOIDED
+}
+
+model Expense {
+  id            String          @id @default(cuid())
+  categoryId    String
+  category      ExpenseCategory @relation(fields: [categoryId], references: [id])
+  description   String
+  amount        Decimal         @db.Decimal(12, 2)
+  currency      Currency        @default(DOP)
+  date          DateTime        @db.Date
+  responsible   String
+  paymentMethod PaymentMethod
+  status        ExpenseStatus   @default(ACTIVE)
+  receiptDocId  String?
+  tourDateId    String?
+  tourDate      TourDate?       @relation(fields: [tourDateId], references: [id], onDelete: SetNull)
+  supplierId    String?
+  supplier      Supplier?       @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  vehicleId     String?
+  vehicle       Vehicle?        @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([date])
+  @@index([categoryId])
+  @@index([tourDateId])
+  @@map("expenses")
+}
+
+/// Ingresos que no provienen de reservas (ventas adicionales, patrocinios...).
+model OtherIncome {
+  id          String        @id @default(cuid())
+  description String
+  amount      Decimal       @db.Decimal(12, 2)
+  currency    Currency      @default(DOP)
+  date        DateTime      @db.Date
+  method      PaymentMethod
+  status      ExpenseStatus @default(ACTIVE)
+  createdAt   DateTime      @default(now())
+
+  @@index([date])
+  @@map("other_incomes")
+}
+
+// ───────────────────────── Proveedores ─────────────────────────
+
+enum SupplierType {
+  TRANSPORT
+  RESTAURANT
+  HOTEL
+  GUIDE
+  ACTIVITY_OPERATOR
+  EQUIPMENT
+  OTHER
+}
+
+model Supplier {
+  id          String            @id @default(cuid())
+  name        String
+  type        SupplierType
+  contactName String?
+  phone       String?
+  email       String?
+  services    String?
+  rates       String?
+  rating      Int? // 1..5
+  notes       String?
+  isActive    Boolean           @default(true)
+  invoices    SupplierInvoice[]
+  expenses    Expense[]
+  vehicles    Vehicle[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  @@map("suppliers")
+}
+
+enum PayableStatus {
+  PENDING
+  PARTIAL
+  PAID
+  VOIDED
+}
+
+/// Cuenta por pagar a un proveedor.
+model SupplierInvoice {
+  id         String            @id @default(cuid())
+  supplierId String
+  supplier   Supplier          @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  concept    String
+  number     String?
+  amount     Decimal           @db.Decimal(12, 2)
+  amountPaid Decimal           @default(0) @db.Decimal(12, 2)
+  issueDate  DateTime          @db.Date
+  dueDate    DateTime          @db.Date
+  status     PayableStatus     @default(PENDING)
+  documentId String?
+  payments   SupplierPayment[]
+  createdAt  DateTime          @default(now())
+
+  @@index([supplierId])
+  @@index([dueDate, status])
+  @@map("supplier_invoices")
+}
+
+model SupplierPayment {
+  id        String          @id @default(cuid())
+  invoiceId String
+  invoice   SupplierInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  amount    Decimal         @db.Decimal(12, 2)
+  method    PaymentMethod
+  reference String?
+  paidAt    DateTime        @default(now())
+  createdAt DateTime        @default(now())
+
+  @@index([invoiceId])
+  @@map("supplier_payments")
+}
+
+// ───────────────────────── Logística y personal ─────────────────────────
+
+enum VehicleOwnership {
+  OWN
+  RENTED
+}
+
+enum VehicleStatus {
+  AVAILABLE
+  IN_SERVICE
+  MAINTENANCE
+  INACTIVE
+}
+
+model Vehicle {
+  id          String           @id @default(cuid())
+  plate       String           @unique
+  model       String
+  capacity    Int
+  ownership   VehicleOwnership
+  supplierId  String?
+  supplier    Supplier?        @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  driverId    String?
+  driver      Employee?        @relation("VehicleDriver", fields: [driverId], references: [id], onDelete: SetNull)
+  responsible String?
+  status      VehicleStatus    @default(AVAILABLE)
+  notes       String?
+  assignments TourAssignment[]
+  expenses    Expense[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("vehicles")
+}
+
+enum EmployeeRole {
+  GUIDE
+  COORDINATOR
+  DRIVER
+  ADMIN_STAFF
+  OTHER
+}
+
+enum EmploymentStatus {
+  ACTIVE
+  INACTIVE
+  ON_LEAVE
+}
+
+model Employee {
+  id          String           @id @default(cuid())
+  firstName   String
+  lastName    String
+  role        EmployeeRole
+  position    String?
+  phone       String?
+  email       String?
+  documentId  String?
+  status      EmploymentStatus @default(ACTIVE)
+  defaultFee  Decimal?         @db.Decimal(12, 2)
+  userId      String?          @unique
+  user        User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  assignments TourAssignment[]
+  vehicles    Vehicle[]        @relation("VehicleDriver")
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@map("employees")
+}
+
+/// Asignación de personal y/o vehículo a una salida.
+model TourAssignment {
+  id         String    @id @default(cuid())
+  tourDateId String
+  tourDate   TourDate  @relation(fields: [tourDateId], references: [id], onDelete: Cascade)
+  employeeId String?
+  employee   Employee? @relation(fields: [employeeId], references: [id], onDelete: SetNull)
+  vehicleId  String?
+  vehicle    Vehicle?  @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  role       String // guía principal, coordinador, conductor...
+  fee        Decimal?  @db.Decimal(12, 2)
+  feePaid    Boolean   @default(false)
+  createdAt  DateTime  @default(now())
+
+  @@index([tourDateId])
+  @@index([employeeId])
+  @@map("tour_assignments")
+}
+
+model Document {
+  id           String   @id @default(cuid())
+  title        String
+  category     String // contrato, comprobante, factura, autorización, formulario...
+  storageKey   String   @unique
+  mimeType     String
+  sizeBytes    Int
+  entityType   String?
+  entityId     String?
+  uploadedById String?
+  uploadedBy   User?    @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@map("documents")
+}
+
+// ───────────────────────── CRM y marketing ─────────────────────────
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CONVERTED
+  DISCARDED
+}
+
+model Lead {
+  id            String             @id @default(cuid())
+  name          String
+  email         String?
+  phone         String?
+  source        BookingSource      @default(WEB)
+  subject       String?
+  message       String?
+  consent       Boolean            @default(false)
+  status        LeadStatus         @default(NEW)
+  isDemo        Boolean            @default(false)
+  opportunities SalesOpportunity[]
+  interactions  Interaction[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([status, createdAt])
+  @@map("leads")
+}
+
+enum OpportunityStage {
+  NEW
+  CONTACTED
+  INTERESTED
+  QUOTE_SENT
+  BOOKING_PENDING
+  BOOKING_CONFIRMED
+  WON
+  LOST
+}
+
+model SalesOpportunity {
+  id           String           @id @default(cuid())
+  title        String
+  stage        OpportunityStage @default(NEW)
+  value        Decimal?         @db.Decimal(12, 2)
+  leadId       String?
+  lead         Lead?            @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  customerId   String?
+  customer     Customer?        @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  tourId       String?
+  tour         Tour?            @relation(fields: [tourId], references: [id], onDelete: SetNull)
+  ownerId      String?
+  owner        User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  expectedDate DateTime?
+  lostReason   String?
+  position     Int              @default(0)
+  interactions Interaction[]
+  tasks        Task[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([stage, position])
+  @@map("sales_opportunities")
+}
+
+enum InteractionType {
+  CALL
+  WHATSAPP
+  EMAIL
+  MEETING
+  NOTE
+}
+
+model Interaction {
+  id            String            @id @default(cuid())
+  type          InteractionType
+  summary       String
+  customerId    String?
+  customer      Customer?         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  leadId        String?
+  lead          Lead?             @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  opportunityId String?
+  opportunity   SalesOpportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  userId        String?
+  user          User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  occurredAt    DateTime          @default(now())
+
+  @@index([customerId])
+  @@index([leadId])
+  @@map("interactions")
+}
+
+enum TaskStatus {
+  OPEN
+  DONE
+  CANCELLED
+}
+
+model Task {
+  id            String            @id @default(cuid())
+  title         String
+  description   String?
+  dueAt         DateTime?
+  status        TaskStatus        @default(OPEN)
+  assigneeId    String?
+  assignee      User?             @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  customerId    String?
+  customer      Customer?         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  opportunityId String?
+  opportunity   SalesOpportunity? @relation(fields: [opportunityId], references: [id], onDelete: Cascade)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([assigneeId, status])
+  @@map("tasks")
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  FINISHED
+}
+
+model Campaign {
+  id            String          @id @default(cuid())
+  name          String
+  type          String // temporada, destino, clientes frecuentes...
+  targetSegment CustomerSegment?
+  destinationId String?
+  destination   Destination?    @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+  startsAt      DateTime?
+  endsAt        DateTime?
+  status        CampaignStatus  @default(DRAFT)
+  coupons       Coupon[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@map("campaigns")
+}
+
+enum MessageChannel {
+  EMAIL
+  WHATSAPP
+  INTERNAL
+}
+
+model MessageTemplate {
+  id        String         @id @default(cuid())
+  key       String         @unique
+  channel   MessageChannel
+  subject   String?
+  body      String
+  isActive  Boolean        @default(true)
+  updatedAt DateTime       @updatedAt
+
+  @@map("message_templates")
+}
+
+/// Notificación interna para el equipo (o para un cliente con usuario).
+model Notification {
+  id        String    @id @default(cuid())
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleKey   String? // si no tiene userId, va dirigida a un rol
+  type      String // booking.created, customer.created, payment.recorded...
+  title     String
+  body      String
+  link      String?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, readAt])
+  @@index([roleKey, createdAt])
+  @@map("notifications")
+}

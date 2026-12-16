@@ -1,0 +1,68 @@
+@import 'tailwindcss';
+
+/* ─── Sistema de diseño EntoursRD ─── */
+@theme {
+  --font-display: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+
+  /* Naranja de marca (500 = #F28C18, 600 = #D96B0B) */
+  --color-brand-50: #fff6ec;
+  --color-brand-100: #ffe9d0;
+  --color-brand-200: #fdd09c;
+  --color-brand-300: #f9b25f;
+  --color-brand-400: #f59d36;
+  --color-brand-500: #f28c18;
+  --color-brand-600: #d96b0b;
+  --color-brand-700: #b4520b;
+  --color-brand-800: #8f4110;
+  --color-brand-900: #743710;
+
+  --color-ink: #111111;
+  --color-sand: #f5f5f5;
+  /* Verde naturaleza: confirmaciones, disponibilidad */
+  --color-jungle-50: #ecf8f1;
+  --color-jungle-100: #d2eedd;
+  --color-jungle-500: #23834b;
+  --color-jungle-600: #1c6b3d;
+
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(17 17 17 / 0.06), 0 8px 24px -12px rgb(17 17 17 / 0.18);
+  --shadow-lift: 0 2px 4px rgb(17 17 17 / 0.06), 0 18px 40px -16px rgb(217 107 11 / 0.35);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise 0.7s var(--ease-out-soft) both;
+  --animate-fade: fade 0.5s ease-out both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-white font-sans text-ink antialiased; }
+  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-brand-500; }
+  ::selection { @apply bg-brand-200 text-ink; }
+}
+
+@utility container-page {
+  @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+@utility text-balance { text-wrap: balance; }
+
+/* Aparición al hacer scroll (ver hooks/useReveal) */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.7s var(--ease-out-soft), transform 0.7s var(--ease-out-soft); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  .reveal { opacity: 1; transform: none; }
+}
