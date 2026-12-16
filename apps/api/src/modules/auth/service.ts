@@ -121,6 +121,19 @@ export async function refresh(req: Request, token: string | undefined) {
   };
 }
 
+/** Cambia la contraseña de la sesión actual y cierra las demás sesiones abiertas. */
+export async function changePassword(req: Request, userId: string, currentToken: string | undefined, currentPassword: string, newPassword: string) {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
+  if (!(await bcrypt.compare(currentPassword, user.passwordHash))) return false;
+  const keep = currentToken ? sha256(currentToken) : null;
+  await prisma.$transaction(async (tx) => {
+    await tx.user.update({ where: { id: userId }, data: { passwordHash: await hashPassword(newPassword) } });
+    await tx.session.updateMany({ where: { userId, revokedAt: null, ...(keep ? { tokenHash: { not: keep } } : {}) }, data: { revokedAt: new Date() } });
+    await audit(req, { action: 'auth.password_change', entity: 'User', entityId: userId }, tx);
+  });
+  return true;
+}
+
 export async function logout(token: string | undefined) {
   if (!token) return;
   await prisma.session.updateMany({ where: { tokenHash: sha256(token), revokedAt: null }, data: { revokedAt: new Date() } });

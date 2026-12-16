@@ -10,6 +10,7 @@ import { ButtonLink } from '../components/ui/Button';
 import { Badge, DemoNotice, ErrorState, Rating, Skeleton, Stars, TourImage, EmptyState } from '../components/ui/misc';
 import { formatDate, formatLongDate, formatMoney, whatsappLink } from '../lib/format';
 import { NotFoundPage } from './NotFoundPage';
+import { FavoriteButton } from '../components/account/FavoriteButton';
 
 function List({ items, icon: Icon, tone }: { items: string[]; icon: typeof Check; tone: string }) {
   return (
@@ -221,6 +222,7 @@ export function TourDetailPage() {
               className="mt-4 flex items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-jungle-600 transition hover:bg-jungle-50">
               <MessageCircle className="size-4" /> Preguntar por WhatsApp
             </a>
+            <FavoriteButton tourId={tour.id} slug={tour.slug} />
           </div>
         </aside>
       </div>

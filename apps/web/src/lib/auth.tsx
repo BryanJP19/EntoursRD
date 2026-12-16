@@ -68,6 +68,7 @@ interface AuthState {
   loading: boolean;
   can: (...perms: Permission[]) => boolean;
   login: (email: string, password: string) => Promise<SessionUser>;
+  register: (input: { firstName: string; lastName: string; email: string; phone?: string; password: string; marketingConsent: boolean }) => Promise<SessionUser>;
   logout: () => Promise<void>;
 }
 
@@ -97,6 +98,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       can: (...perms) => !!user && perms.some((p) => user.permissions.includes(p)),
       login: async (email, password) => {
         const r = await api<{ accessToken: string }>('/auth/login', { method: 'POST', json: { email, password } });
+        accessToken = r.accessToken;
+        return loadMe();
+      },
+      register: async (input) => {
+        const r = await api<{ accessToken: string }>('/auth/register', { method: 'POST', json: input });
         accessToken = r.accessToken;
         return loadMe();
       },

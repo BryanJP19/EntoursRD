@@ -13,7 +13,7 @@
 | Automatizaciones (recordatorios, seguimientos, lista de espera, avisos internos, registro de mensajes) | ✅ Fase 8 (correo y WhatsApp sin conectar: los mensajes quedan redactados para envío manual) |
 | Reportes y exportaciones (ventas, cobros, rentabilidad por salida y por tour, clientes, gastos; CSV) | ✅ Fase 9 |
 | Despliegue: imagen Docker de la API, configuración de Netlify, CI, respaldos y lista de verificación | ✅ Fase 10 (guía lista; falta elegir hosting) |
-| Portal del cliente `/mi-cuenta` y fidelización | ⏳ (API de registro/login lista) |
+| Portal del cliente `/mi-cuenta` (reservas, pagos, puntos, favoritos, perfil, preferencias, opiniones moderadas) | ✅ |
 
 La arquitectura, el modelo de datos y las decisiones de seguridad están en
 [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md). Cómo publicarla en producción, en
@@ -113,6 +113,19 @@ Automatizaciones (`/admin/automatizaciones`, solo Administración y Gerencia):
 - Las plantillas se editan desde el panel; solo admiten las variables que ya tenían.
 - La campana del panel muestra los avisos internos por rol; cada persona los marca como leídos por separado.
 
+Portal del cliente (`/entrar`, `/crear-cuenta`, `/recuperar`, `/restablecer`, `/mi-cuenta`):
+
+- El cliente ve solo sus reservas (por su ficha de cliente, nunca por ids enviados desde el navegador),
+  con total, pagado y pendiente, y los pagos registrados. Si reservó como invitado, al crear la cuenta
+  con el mismo correo ve sus reservas anteriores.
+- Puntos: 1 por cada RD$100 pagados al completar un viaje. El canje no está implementado hasta que
+  EntoursRD defina sus condiciones.
+- Favoritos desde la página de cada tour; perfil, cambio de contraseña (cierra las demás sesiones) y
+  consentimiento de promociones (dar o retirar queda registrado con su origen).
+- Opiniones solo de viajes completados, una por reserva. Quedan pendientes hasta que el equipo las
+  publique en `/admin/opiniones`.
+- El sitio público no consulta la sesión: solo lo hacen estas páginas y el botón de favoritos al usarlo.
+
 Reportes (`/admin/reportes`, permiso `reports.view`; los de rentabilidad y gastos exigen además `finance.read`):
 
 | Reporte | Agrupación | Qué mide |
@@ -152,7 +165,9 @@ y en automatizaciones: mensajes registrados sin simular envíos, recordatorios s
 seguimientos de reservas sin pago, lista de espera por orden y tamaño, reglas apagadas,
 validación de parámetros y plantillas, y avisos internos con lectura por persona; y en reportes:
 ventas brutas vs. cobrado vs. canceladas, cobros netos, beneficio estimado vs. resultado real por salida,
-permisos de finanzas, CSV con fila TOTAL y validación del periodo.
+permisos de finanzas, CSV con fila TOTAL y validación del periodo; y en el portal del cliente: solo
+reservas propias, perfil validado, consentimiento con evidencia, opiniones solo de viajes completados y
+moderadas, cambio de contraseña que cierra las otras sesiones y favoritos solo de tours publicados.
 
 ## Variables de entorno
 

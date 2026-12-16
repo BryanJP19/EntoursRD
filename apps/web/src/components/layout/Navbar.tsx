@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router';
-import { Menu, X, MessageCircle } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { Menu, X, MessageCircle, UserRound } from 'lucide-react';
 import { BRAND } from '@entours/shared/constants';
 import { Logo } from './Logo';
 import { ButtonLink } from '../ui/Button';
@@ -58,6 +58,14 @@ export function Navbar() {
           ))}
         </ul>
         <div className="flex items-center gap-2">
+          <Link
+            to="/mi-cuenta"
+            aria-label="Mi cuenta"
+            title="Mi cuenta"
+            className={`grid size-11 place-items-center rounded-full transition ${transparent ? 'text-white hover:bg-white/10' : 'text-ink hover:bg-ink/5'}`}
+          >
+            <UserRound className="size-5" />
+          </Link>
           <ButtonLink to="/tours" size="sm" className="max-sm:hidden">
             Reservar ahora
           </ButtonLink>
@@ -85,6 +93,7 @@ export function Navbar() {
           </ul>
           <div className="container-page flex flex-col gap-3 pb-10">
             <ButtonLink to="/tours" size="lg">Reservar ahora</ButtonLink>
+            <ButtonLink to="/mi-cuenta" size="lg" variant="outline">Mi cuenta</ButtonLink>
             <a href={whatsappLink(BRAND.whatsapp, 'Hola EntoursRD, quiero información sobre sus tours.')} target="_blank" rel="noreferrer" className="inline-flex h-13 items-center justify-center gap-2 rounded-full border-2 border-ink/10 font-semibold">
               <MessageCircle className="size-5 text-jungle-500" /> Escríbenos por WhatsApp
             </a>
