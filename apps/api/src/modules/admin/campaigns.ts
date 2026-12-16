@@ -10,6 +10,7 @@ import { notFound } from '../../lib/errors';
 import { unsubscribeUrl } from '../../lib/unsubscribe';
 import { channelConfigured } from '../../integrations/messaging';
 import { listQuery } from './crud';
+import { sendCsv } from '../../lib/csv';
 import { isoDay } from './metrics';
 
 /**
@@ -125,19 +126,10 @@ campaignsRouter.get('/:id/audience.csv', write, async (req, res) => {
   const c = await prisma.campaign.findUnique({ where: { id: String(req.params.id) } });
   if (!c) throw notFound('Campaña no encontrada.');
   const rows = await prisma.customer.findMany({ where: audienceWhere(c, true), select: { id: true, firstName: true, lastName: true, email: true, phone: true, segment: true, consentAt: true }, orderBy: { lastName: 'asc' }, take: 50_000 });
-  // Evita inyección de fórmulas al abrir el CSV en Excel/Sheets.
-  const cell = (v: unknown) => {
-    let s = v == null ? '' : v instanceof Date ? v.toISOString().slice(0, 10) : String(v);
-    if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
-    return `"${s.replace(/"/g, '""')}"`;
-  };
-  const lines = [['nombre', 'apellido', 'correo', 'telefono', 'segmento', 'consentimiento_desde', 'enlace_baja'].join(',')];
-  for (const r of rows) lines.push([r.firstName, r.lastName, r.email, r.phone, r.segment, r.consentAt, unsubscribeUrl(r.id)].map(cell).join(','));
+  const header = ['nombre', 'apellido', 'correo', 'telefono', 'segmento', 'consentimiento_desde', 'enlace_baja'];
+  const data = rows.map((r) => [r.firstName, r.lastName, r.email, r.phone, r.segment, r.consentAt, unsubscribeUrl(r.id)]);
   await audit(req, { action: 'audience.export', entity: 'Campaign', entityId: c.id, after: { rows: rows.length } });
-  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="audiencia-${c.id}.csv"`);
-  res.setHeader('Cache-Control', 'no-store');
-  res.send('﻿' + lines.join('\r\n'));
+  sendCsv(res, `audiencia-${c.id}.csv`, header, data);
 });
 
 // ───────────── Cupones de la campaña ─────────────

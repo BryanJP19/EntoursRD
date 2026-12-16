@@ -25,6 +25,7 @@ import { crmRouter } from './modules/admin/crm';
 import { campaignsRouter } from './modules/admin/campaigns';
 import { unsubscribeRouter } from './modules/public/unsubscribe';
 import { automationsRouter, messagesRouter, notificationsRouter } from './modules/admin/automations';
+import { reportsRouter } from './modules/admin/reports';
 import { seoRouter } from './modules/seo/routes';
 import { PAYMENT_METHODS } from '@entours/shared';
 import { onlineMethodAvailable } from './integrations/payments';
@@ -83,6 +84,7 @@ export function createApp() {
   admin.use('/automations', automationsRouter);
   admin.use('/messages', messagesRouter);
   admin.use('/notifications', notificationsRouter);
+  admin.use('/reports', reportsRouter);
   app.use('/api/admin', admin);
 
   app.use(notFoundHandler);

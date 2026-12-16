@@ -11,7 +11,7 @@
 | Panel `/admin` (ERP: resumen, reservas, tours y rentabilidad, operación y asistencia, finanzas, proveedores, vehículos, personal, documentos, usuarios, bitácora) | ✅ Fase 6 |
 | CRM (clientes, embudo Kanban, prospectos, seguimientos, campañas con consentimiento y cupones) | ✅ Fase 7 |
 | Automatizaciones (recordatorios, seguimientos, lista de espera, avisos internos, registro de mensajes) | ✅ Fase 8 (correo y WhatsApp sin conectar: los mensajes quedan redactados para envío manual) |
-| Reportes y exportaciones | ⏳ Fase 9 |
+| Reportes y exportaciones (ventas, cobros, rentabilidad por salida y por tour, clientes, gastos; CSV) | ✅ Fase 9 |
 | Portal del cliente `/mi-cuenta` y fidelización | ⏳ (API de registro/login lista) |
 
 La arquitectura, el modelo de datos y las decisiones de seguridad están en
@@ -111,6 +111,20 @@ Automatizaciones (`/admin/automatizaciones`, solo Administración y Gerencia):
 - Las plantillas se editan desde el panel; solo admiten las variables que ya tenían.
 - La campana del panel muestra los avisos internos por rol; cada persona los marca como leídos por separado.
 
+Reportes (`/admin/reportes`, permiso `reports.view`; los de rentabilidad y gastos exigen además `finance.read`):
+
+| Reporte | Agrupación | Qué mide |
+| --- | --- | --- |
+| Ventas | día, mes, tour, canal, tipo | Ventas brutas de reservas creadas en el periodo, cobrado de esas reservas, por cobrar, ticket promedio; canceladas aparte |
+| Cobros | método, día, mes | Dinero recibido por fecha de cobro, devoluciones y neto |
+| Rentabilidad por salida / por tour | — | Ocupación, ingreso esperado, cobrado, costo y beneficio **estimados** (costos planificados) y resultado **real** (cobrado − gastos registrados), punto de equilibrio |
+| Clientes | — | Compradores del periodo, clientes que repiten, nuevos y segmentos (sin registros de demostración) |
+| Gastos e ingresos | categoría, proveedor, mes | Gastos no anulados, otros ingresos y resultado de caja |
+
+- Cada reporte se exporta a CSV (UTF-8 con BOM para Excel, fila TOTAL, celdas protegidas contra fórmulas).
+  Cada exportación queda en la bitácora (`report.export`).
+- Ninguna cifra es un estado financiero oficial ni implica cumplimiento con la DGII.
+
 Los documentos se guardan en `UPLOAD_DIR` (fuera de la carpeta pública) y solo se descargan con sesión.
 Se aceptan PDF, JPG, PNG y WEBP; el tipo se comprueba por el contenido del archivo, no por la extensión.
 
@@ -134,7 +148,9 @@ conversión de prospectos, movimiento en el embudo, seguimientos vencidos, audie
 solo con consentimiento, CSV sin inyección de fórmulas y cupones ligados al estado de la campaña;
 y en automatizaciones: mensajes registrados sin simular envíos, recordatorios sin duplicados,
 seguimientos de reservas sin pago, lista de espera por orden y tamaño, reglas apagadas,
-validación de parámetros y plantillas, y avisos internos con lectura por persona.
+validación de parámetros y plantillas, y avisos internos con lectura por persona; y en reportes:
+ventas brutas vs. cobrado vs. canceladas, cobros netos, beneficio estimado vs. resultado real por salida,
+permisos de finanzas, CSV con fila TOTAL y validación del periodo.
 
 ## Variables de entorno
 

@@ -97,6 +97,10 @@ const router = createBrowserRouter([
             lazy: admin('CrmPage', () => import('./admin/pages/CrmPage')),
           },
           {
+            path: 'reportes',
+            lazy: admin('ReportsPage', () => import('./admin/pages/ReportsPage')),
+          },
+          {
             path: 'automatizaciones',
             lazy: admin('AutomationsPage', () => import('./admin/pages/AutomationsPage')),
           },
