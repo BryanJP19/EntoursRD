@@ -17,6 +17,8 @@ const envSchema = z.object({
   MAIL_FROM: z.string().optional(),
   WHATSAPP_TOKEN: z.string().optional(),
   WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+  UPLOAD_DIR: z.string().default('./uploads'),
+  MAX_UPLOAD_MB: z.coerce.number().positive().max(50).default(10),
 });
 
 const parsed = envSchema.safeParse(process.env);

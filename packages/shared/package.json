@@ -10,7 +10,9 @@
     "./constants": "./src/constants.ts",
     "./money": "./src/money.ts",
     "./pricing": "./src/pricing.ts",
-    "./schemas": "./src/schemas.ts"
+    "./schemas": "./src/schemas.ts",
+    "./profitability": "./src/profitability.ts",
+    "./schemas-admin": "./src/schemas-admin.ts"
   },
   "scripts": {
     "build": "tsc --noEmit -p .",

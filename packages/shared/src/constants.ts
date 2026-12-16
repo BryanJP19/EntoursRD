@@ -104,7 +104,7 @@ export const ROLE_PERMISSIONS: Record<RoleKey, readonly Permission[]> = {
     'staff.read', 'staff.write', 'suppliers.read', 'documents.read', 'documents.write',
   ],
   ACCOUNTING: [
-    'dashboard.view', 'bookings.read', 'payments.read', 'payments.write', 'finance.read', 'finance.write',
+    'dashboard.view', 'tours.read', 'bookings.read', 'payments.read', 'payments.write', 'finance.read', 'finance.write',
     'suppliers.read', 'suppliers.write', 'reports.view', 'documents.read', 'documents.write',
   ],
   GUIDE: ['assignments.own'],
@@ -133,3 +133,28 @@ export const BRAND = {
   facebook: 'https://www.facebook.com/Entoursrd',
   meetingPoint: 'Plaza Sambil, puerta Kennedy, Santo Domingo',
 } as const;
+
+export const SUPPLIER_TYPES = {
+  TRANSPORT: 'Transporte',
+  RESTAURANT: 'Restaurante',
+  HOTEL: 'Hotel / hospedaje',
+  GUIDE: 'Guía turístico',
+  ACTIVITY_OPERATOR: 'Operador de actividades',
+  EQUIPMENT: 'Equipos',
+  OTHER: 'Otro',
+} as const;
+
+export const EMPLOYEE_ROLES = {
+  GUIDE: 'Guía',
+  COORDINATOR: 'Coordinador/a',
+  DRIVER: 'Conductor/a',
+  ADMIN_STAFF: 'Administrativo',
+  OTHER: 'Otro',
+} as const;
+
+export const EMPLOYMENT_STATUS = { ACTIVE: 'Activo', INACTIVE: 'Inactivo', ON_LEAVE: 'De licencia' } as const;
+export const VEHICLE_STATUS = { AVAILABLE: 'Disponible', IN_SERVICE: 'En servicio', MAINTENANCE: 'Mantenimiento', INACTIVE: 'Inactivo' } as const;
+export const TOUR_STATUS = { DRAFT: 'Borrador', PUBLISHED: 'Publicado', ARCHIVED: 'Archivado' } as const;
+export const TOUR_DATE_STATUS = { OPEN: 'Abierta', CLOSED: 'Cerrada', CANCELLED: 'Cancelada', COMPLETED: 'Realizada' } as const;
+export const PAYABLE_STATUS = { PENDING: 'Pendiente', PARTIAL: 'Pago parcial', PAID: 'Pagada', VOIDED: 'Anulada' } as const;
+export const ATTENDANCE_STATUS = { PENDING: 'Sin marcar', PRESENT: 'Presente', ABSENT: 'Ausente' } as const;

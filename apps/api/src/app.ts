@@ -13,6 +13,12 @@ import { catalogRouter } from './modules/catalog/routes';
 import { bookingsRouter } from './modules/bookings/routes';
 import { leadsRouter } from './modules/leads/routes';
 import { adminBookingsRouter } from './modules/admin/bookings';
+import { adminToursRouter } from './modules/admin/tours';
+import { dashboardRouter } from './modules/admin/dashboard';
+import { financeRouter } from './modules/admin/finance';
+import { employeesRouter, operationsRouter, suppliersRouter, vehiclesRouter } from './modules/admin/operations';
+import { documentsRouter } from './modules/admin/documents';
+import { auditRouter, usersRouter } from './modules/admin/users';
 import { seoRouter } from './modules/seo/routes';
 import { PAYMENT_METHODS } from '@entours/shared';
 import { onlineMethodAvailable } from './integrations/payments';
@@ -49,7 +55,21 @@ export function createApp() {
         .map(([key, m]) => ({ key, label: m.label, available: onlineMethodAvailable(key) })),
     });
   });
-  app.use('/api/admin/bookings', requireAuth, adminBookingsRouter);
+  // Panel interno: toda ruta exige sesión y cada endpoint su permiso.
+  const admin = express.Router();
+  admin.use(requireAuth);
+  admin.use('/bookings', adminBookingsRouter);
+  admin.use('/tours', adminToursRouter);
+  admin.use('/dashboard', dashboardRouter);
+  admin.use('/finance', financeRouter);
+  admin.use('/suppliers', suppliersRouter);
+  admin.use('/vehicles', vehiclesRouter);
+  admin.use('/employees', employeesRouter);
+  admin.use('/operations', operationsRouter);
+  admin.use('/documents', documentsRouter);
+  admin.use('/users', usersRouter);
+  admin.use('/audit', auditRouter);
+  app.use('/api/admin', admin);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
