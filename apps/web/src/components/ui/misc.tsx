@@ -3,12 +3,12 @@ import { Star, ImageOff, Mountain } from 'lucide-react';
 
 export function Badge({ children, tone = 'brand', className = '' }: { children: ReactNode; tone?: 'brand' | 'green' | 'dark' | 'light' | 'muted' | 'red'; className?: string }) {
   const tones = {
-    brand: 'bg-brand-100 text-brand-800',
-    green: 'bg-jungle-50 text-jungle-600',
+    brand: 'bg-brand-100 text-brand-800 dark:bg-brand-500/20 dark:text-brand-200',
+    green: 'bg-jungle-50 text-jungle-600 dark:bg-jungle-500/20 dark:text-jungle-100',
     dark: 'bg-ink text-white',
     light: 'bg-white/90 text-ink backdrop-blur',
-    muted: 'bg-sand text-ink/70',
-    red: 'bg-red-50 text-red-700',
+    muted: 'bg-sand text-ink/70 dark:bg-white/10 dark:text-white/70',
+    red: 'bg-red-50 text-red-700 dark:bg-red-500/15 dark:text-red-300',
   };
   return <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${tones[tone]} ${className}`}>{children}</span>;
 }

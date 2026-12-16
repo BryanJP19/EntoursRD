@@ -30,7 +30,13 @@
 | catalog | `/api/tours`, `/api/tours/:slug`, `/api/destinations`, `/api/tour-dates/upcoming`, `/api/reviews/featured` | Solo tours `PUBLISHED`. Nunca expone costos internos |
 | bookings | `/api/bookings/quote`, `/api/bookings`, `/api/bookings/lookup`, `/api/waitlist` | Ver §4 |
 | leads | `/api/contact` | Crea prospecto + oportunidad CRM + notificación. Campo trampa anti-spam |
-| admin/bookings | `/api/admin/bookings…` (confirmar, completar, cancelar, reprogramar, registrar pago) | Protegido por permisos |
+| admin/bookings | `/api/admin/bookings…` (buscar, confirmar, completar, cancelar, reprogramar, registrar pago) | Protegido por permisos |
+| admin/dashboard | `/api/admin/dashboard?from&to` | Ventas brutas, cobros, por cobrar, salidas, top tours, serie diaria/mensual. Bloque financiero solo con `finance.read` |
+| admin/tours | `/api/admin/tours…` (CRUD, estado, salidas, fotos, extras, costos, rentabilidad, destinos) | Costos visibles solo con `finance.read`; extras vendidos se desactivan, no se borran |
+| admin/finance | `/api/admin/finance/expenses, other-incomes, receivables, payables…` | Anulación con motivo; pagos a proveedor con bloqueo de fila y gasto automático |
+| admin/operations | `/api/admin/suppliers, vehicles, employees, operations…` | CRUD genérico (`admin/crud.ts`), asignaciones sin choque de vehículo, manifiesto y asistencia |
+| admin/documents | `/api/admin/documents…` | Archivos fuera de la carpeta pública, tipo verificado por firma, descarga autenticada |
+| admin/users | `/api/admin/users`, `/api/admin/audit`, `/api/admin/search` | Al cambiar rol o desactivar se revocan las sesiones |
 | seo | `/sitemap.xml` | |
 
 ## 3. Base de datos
@@ -96,8 +102,8 @@ y la interfaz lo muestra como "Próximamente". No se simulan envíos ni cobros.
 | 3 | Web pública | ✅ |
 | 4 | Reservas | ✅ |
 | 5 | Backend, autenticación, seguridad | ✅ base |
-| 6 | ERP `/admin` | siguiente |
-| 7 | CRM | |
+| 6 | ERP `/admin` | ✅ |
+| 7 | CRM | siguiente |
 | 8 | Automatización | |
 | 9 | Reportes | |
 | 10 | Pruebas, despliegue, documentación de producción | |

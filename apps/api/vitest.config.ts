@@ -14,6 +14,7 @@ export default defineConfig({
       DATABASE_URL: TEST_DB,
       JWT_ACCESS_SECRET: 'test-secret-test-secret-test-secret',
       PUBLIC_SITE_URL: 'http://localhost:5173',
+      UPLOAD_DIR: '/tmp/entours-test-uploads',
     },
   },
 });

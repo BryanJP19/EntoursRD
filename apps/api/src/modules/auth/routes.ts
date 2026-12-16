@@ -26,16 +26,17 @@ const publicUser = (u: { id: string; email: string; firstName: string; lastName:
 });
 
 export const authRouter = Router();
-authRouter.use(authLimiter);
+// El límite estricto aplica solo a los endpoints que reciben credenciales; renovar sesión
+// o consultar /me ocurre en cada carga del panel y queda bajo el límite general de la API.
 
-authRouter.post('/register', async (req, res) => {
+authRouter.post('/register', authLimiter, async (req, res) => {
   const input = registerSchema.parse(req.body);
   const { user, accessToken, refreshToken } = await auth.register(req, { ...input, phone: input.phone || undefined });
   setRefreshCookie(res, refreshToken);
   res.status(201).json({ user: publicUser(user), accessToken });
 });
 
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', authLimiter, async (req, res) => {
   const { email, password } = loginSchema.parse(req.body);
   const { user, accessToken, refreshToken } = await auth.login(req, email, password);
   setRefreshCookie(res, refreshToken);
@@ -54,7 +55,7 @@ authRouter.post('/logout', async (req, res) => {
   res.status(204).end();
 });
 
-authRouter.post('/forgot-password', async (req, res) => {
+authRouter.post('/forgot-password', authLimiter, async (req, res) => {
   const { email } = forgotPasswordSchema.parse(req.body);
   const testToken = await auth.forgotPassword(req, email);
   res.json({
@@ -63,7 +64,7 @@ authRouter.post('/forgot-password', async (req, res) => {
   });
 });
 
-authRouter.post('/reset-password', async (req, res) => {
+authRouter.post('/reset-password', authLimiter, async (req, res) => {
   const { token, password } = resetPasswordSchema.parse(req.body);
   await auth.resetPassword(req, token, password);
   res.json({ message: 'Contraseña actualizada. Ya puedes iniciar sesión.' });
