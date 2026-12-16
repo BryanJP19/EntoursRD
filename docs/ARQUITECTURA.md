@@ -41,6 +41,7 @@
 | admin/crm | `/api/admin/crm/summary, staff, leads, pipeline, opportunities, interactions, tasks` | Kanban con posiciones por columna; perder exige motivo; cambios de etapa en la bitácora |
 | admin/campaigns | `/api/admin/campaigns…` (audiencia, CSV, cupones, estado) | Audiencia solo con consentimiento y sin demo; no envía mensajes (canales sin conectar) |
 | admin/automations | `/api/admin/automations…`, `/api/admin/messages`, `/api/admin/notifications` | Reglas en `src/automations/` (idempotentes), programador con candado en BD, registro de mensajes, avisos con lectura por persona |
+| admin/reports | `/api/admin/reports/{sales,collections,departures,tours,customers,expenses}` | JSON `{columns, rows, totals}` o `?format=csv` (`lib/csv.ts`); rentabilidad y gastos exigen `finance.read`; exportaciones auditadas |
 | public/unsubscribe | `POST /api/unsubscribe` | Baja con token HMAC del id del cliente (`lib/unsubscribe.ts`) |
 | seo | `/sitemap.xml` | |
 
@@ -110,5 +111,5 @@ y la interfaz lo muestra como "Próximamente". No se simulan envíos ni cobros.
 | 6 | ERP `/admin` | ✅ |
 | 7 | CRM | ✅ |
 | 8 | Automatización | ✅ |
-| 9 | Reportes | siguiente |
-| 10 | Pruebas, despliegue, documentación de producción | |
+| 9 | Reportes | ✅ |
+| 10 | Pruebas, despliegue, documentación de producción | siguiente |

@@ -240,3 +240,16 @@ export const AUTOMATIONS = {
 } as const;
 export type AutomationKey = keyof typeof AUTOMATIONS;
 export const MESSAGE_STATUS = { NOT_CONFIGURED: 'No enviado: canal sin conectar', SKIPPED: 'Omitido', SENT: 'Enviado', FAILED: 'Falló' } as const;
+
+export const BOOKING_SOURCES = { WEB: 'Web', ADMIN: 'Panel interno', WHATSAPP: 'WhatsApp', INSTAGRAM: 'Instagram', OTHER: 'Otro' } as const;
+
+/** Reportes disponibles. `finance`: exige permiso de finanzas además de reports.view. */
+export const REPORTS = {
+  sales: { label: 'Ventas', finance: false },
+  collections: { label: 'Cobros', finance: false },
+  departures: { label: 'Rentabilidad por salida', finance: true },
+  tours: { label: 'Rentabilidad por tour', finance: true },
+  customers: { label: 'Clientes', finance: false },
+  expenses: { label: 'Gastos e ingresos', finance: true },
+} as const;
+export type ReportKey = keyof typeof REPORTS;

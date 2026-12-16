@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { LayoutDashboard, Map, Ticket, Bus, Wallet, Truck, Users, FileText, ShieldCheck, ScrollText, Contact, UserRound, KanbanSquare, Megaphone, Workflow, MessagesSquare } from 'lucide-react';
+import { LayoutDashboard, Map, Ticket, Bus, Wallet, Truck, Users, FileText, ShieldCheck, ScrollText, Contact, UserRound, KanbanSquare, Megaphone, Workflow, MessagesSquare, BarChart3 } from 'lucide-react';
 import type { Permission } from '@entours/shared/constants';
 
 export interface NavItem {
@@ -21,6 +21,7 @@ export const NAV: NavItem[] = [
   { to: '/admin/tours', label: 'Tours', icon: Map, perms: ['tours.read'] },
   { to: '/admin/operacion', label: 'Operación', icon: Bus, perms: ['logistics.read'] },
   { to: '/admin/finanzas', label: 'Finanzas', icon: Wallet, perms: ['finance.read', 'payments.read'] },
+  { to: '/admin/reportes', label: 'Reportes', icon: BarChart3, perms: ['reports.view'] },
   { to: '/admin/proveedores', label: 'Proveedores', icon: Truck, perms: ['suppliers.read'] },
   { to: '/admin/vehiculos', label: 'Vehículos', icon: Contact, perms: ['logistics.read'] },
   { to: '/admin/personal', label: 'Personal', icon: Users, perms: ['staff.read'] },
