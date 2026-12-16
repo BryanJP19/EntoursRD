@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
 import { config } from './config';
 import { prisma } from './db';
+import { runAutomations } from './automations/runner';
 import { logger } from './lib/logger';
 import { errorHandler, notFoundHandler } from './lib/errors';
 import { apiLimiter } from './middleware/rateLimit';
@@ -58,6 +59,18 @@ export function createApp() {
     } catch {
       res.status(503).json({ ok: false, error: { code: 'DB_UNAVAILABLE', message: 'Base de datos no disponible' } });
     }
+  });
+  // Vercel Cron (sin servidor permanente): ejecuta las automatizaciones. Exige el secreto CRON_SECRET.
+  app.get('/api/cron/automations', async (req, res) => {
+    if (!config.CRON_SECRET || req.headers.authorization !== `Bearer ${config.CRON_SECRET}`) {
+      res.status(401).json({ error: { code: 'UNAUTHORIZED', message: 'No autorizado.' } });
+      return;
+    }
+    if (!config.AUTOMATIONS_ENABLED) {
+      res.json({ skipped: 'Automatizaciones desactivadas (AUTOMATIONS_ENABLED=false).' });
+      return;
+    }
+    res.json(await runAutomations('schedule'));
   });
   app.use(seoRouter);
 

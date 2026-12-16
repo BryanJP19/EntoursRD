@@ -1,8 +1,6 @@
 import { Router } from 'express';
 import multer from 'multer';
-import { mkdir, writeFile, unlink } from 'node:fs/promises';
-import { createReadStream } from 'node:fs';
-import path from 'node:path';
+import { saveFile, readFile, removeFile } from '../../lib/storage';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { config } from '../../config';
@@ -19,7 +17,6 @@ import { listQuery } from './crud';
  * y solo se descargan con sesión y permiso documents.read.
  */
 export const documentsRouter = Router();
-const root = path.resolve(config.UPLOAD_DIR);
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: config.MAX_UPLOAD_MB * 1024 * 1024, files: 1 } });
 
 export const DOCUMENT_CATEGORIES = ['Contrato', 'Comprobante', 'Factura', 'Autorización', 'Formulario', 'Otro'] as const;
@@ -67,8 +64,7 @@ documentsRouter.post('/', requirePermission('documents.write'), upload.single('f
   const kind = sniff(req.file.buffer);
   if (!kind) throw badRequest('Formato no permitido. Sube un PDF, JPG, PNG o WEBP.');
   const storageKey = `${new Date().toISOString().slice(0, 7)}/${randomBytes(16).toString('hex')}.${kind.ext}`;
-  await mkdir(path.join(root, path.dirname(storageKey)), { recursive: true });
-  await writeFile(path.join(root, storageKey), req.file.buffer, { flag: 'wx' });
+  await saveFile(storageKey, req.file.buffer, kind.mime);
   const doc = await prisma.document.create({
     data: { ...meta, storageKey, mimeType: kind.mime, sizeBytes: req.file.size, uploadedById: req.user!.id },
   });
@@ -79,14 +75,14 @@ documentsRouter.post('/', requirePermission('documents.write'), upload.single('f
 documentsRouter.get('/:id/file', requirePermission('documents.read'), async (req, res) => {
   const doc = await prisma.document.findUnique({ where: { id: String(req.params.id) } });
   if (!doc) throw notFound();
-  const file = path.join(root, doc.storageKey);
-  if (!file.startsWith(root + path.sep)) throw notFound();
+  const stream = await readFile(doc.storageKey).catch(() => null);
+  if (!stream) throw notFound('El archivo no está disponible.');
   const safeName = doc.title.replace(/[^\p{L}\p{N} ._-]/gu, '').slice(0, 80) || 'documento';
   res.setHeader('Content-Type', doc.mimeType);
   res.setHeader('Content-Disposition', `${req.query.download ? 'attachment' : 'inline'}; filename*=UTF-8''${encodeURIComponent(safeName)}.${doc.storageKey.split('.').pop()}`);
   res.setHeader('Cache-Control', 'private, no-store');
   res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
-  createReadStream(file)
+  stream
     .on('error', () => { if (!res.headersSent) res.status(404).end(); else res.destroy(); })
     .pipe(res);
 });
@@ -102,7 +98,7 @@ documentsRouter.delete('/:id', requirePermission('documents.write'), async (req,
   ]);
   if (exp + pay + inv) throw conflict('IN_USE', 'Este documento es el soporte de un movimiento financiero y no se puede eliminar.');
   await prisma.document.delete({ where: { id } });
-  await unlink(path.join(root, doc.storageKey)).catch(() => undefined);
+  await removeFile(doc.storageKey);
   await audit(req, { action: 'delete', entity: 'document', entityId: id, before: { ...doc, storageKey: undefined } });
   res.status(204).end();
 });

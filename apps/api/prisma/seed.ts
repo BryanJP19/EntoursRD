@@ -262,7 +262,12 @@ async function seedDemo() {
 
 async function main() {
   await seedSecurity();
-  if (process.env.SEED_DEMO_DATA === 'true') await seedDemo();
+  // Los datos iniciales solo se cargan en una base sin tours: así el seed se puede repetir en cada
+  // despliegue sin pisar lo que el equipo haya editado en el panel.
+  if (process.env.SEED_DEMO_DATA === 'true') {
+    if (await prisma.tour.count()) console.log('Ya hay tours: no se cargan datos iniciales.');
+    else await seedDemo();
+  }
 }
 
 main()

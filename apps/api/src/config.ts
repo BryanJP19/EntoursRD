@@ -21,6 +21,8 @@ const envSchema = z.object({
   MAX_UPLOAD_MB: z.coerce.number().positive().max(50).default(10),
   AUTOMATIONS_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
   AUTOMATIONS_INTERVAL_MIN: z.coerce.number().int().min(1).max(1440).default(15),
+  /** En Vercel: secreto con el que Vercel Cron llama a /api/cron/automations. */
+  CRON_SECRET: z.string().min(16).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
